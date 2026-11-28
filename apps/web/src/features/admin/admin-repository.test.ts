@@ -234,3 +234,32 @@ it('a new link replaces the old one and signs out its devices', async () => {
     'Niemand heißt Niemand.',
   );
 });
+
+it('imported wishes keep the order of the file', async () => {
+  const titles = Array.from({ length: 10 }, (_, index) => `Wunsch ${index}`);
+  await admin((repository) =>
+    repository.importSeasons({
+      people: [],
+      seasons: [
+        {
+          year: 2021,
+          pairs: {},
+          wishes: Object.fromEntries([
+            ['Mara', titles.map((title) => ({ title, note: null, url: null }))],
+          ]),
+        },
+      ],
+    }),
+  );
+  // The archive and the season both list a person's wishes in this order.
+  const listed = await run(
+    Effect.gen(function* () {
+      const sql = yield* Database;
+      return yield* sql<{ readonly title: string }>`
+        select title from wishes where year = 2021
+        order by created_at, id
+      `;
+    }),
+  );
+  expect(listed.map((wish) => wish.title)).toEqual(titles);
+});

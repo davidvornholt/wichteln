@@ -7,6 +7,8 @@ const welcomeAddress = /\/willkommen$/u;
 const listHeading = /^Dein Wunschzettel/u;
 const notALink = /^Das ist kein Link\./u;
 const exampleLink = /example\.com/u;
+const shopHost = /shop\.example\.org/u;
+const linkTooLong = /^Der Link ist zu lang/u;
 const changeScarf = /^Ändern.*Ein warmer Schal$/u;
 const strikeThickScarf = /^Streichen.*Ein dicker Schal$/u;
 const openLinkAgain =
@@ -162,6 +164,39 @@ test('writing, changing, and striking off wishes', async ({ page }) => {
   await expect(
     list.getByText('Ein dicker Schal', { exact: true }),
   ).toBeVisible();
+});
+
+test('a long shop link is kept whole, and one too long is refused', async ({
+  page,
+}) => {
+  await signIn(page, 'Maximilian');
+  await page.getByRole('link', { name: 'Wunschzettel' }).click();
+  await expect(page.getByRole('heading', { name: listHeading })).toBeVisible();
+  const title = page.getByLabel('Was wünschst du dir?');
+  const link = page.getByLabel('Link (optional)');
+  // Pasting inserts the whole text at once, as the browser does.
+  const paste = async (text: string) => {
+    await link.clear();
+    await link.focus();
+    await page.keyboard.insertText(text);
+  };
+  // The product comes last, after 2,000 characters of tracking.
+  const shopLink = `https://shop.example.org/suche?ref=${'a'.repeat(2000)}&artikel=brettspiel`;
+  await title.fill('Ein Brettspiel');
+  await paste(shopLink);
+  await page.getByRole('button', { name: 'Auf den Zettel' }).click();
+  const list = page.getByRole('list', { name: 'Deine Wünsche 2026' });
+  const savedLink = list.getByRole('link', { name: shopHost });
+  await expect(savedLink).toHaveAttribute('href', shopLink);
+  await page.reload();
+  await expect(savedLink).toHaveAttribute('href', shopLink);
+  const overlongLink = `https://shop.example.org/suche?ref=${'a'.repeat(8000)}`;
+  await title.fill('Ein Puzzle');
+  await paste(overlongLink);
+  await page.getByRole('button', { name: 'Auf den Zettel' }).click();
+  await expect(page.getByRole('alert')).toHaveText(linkTooLong);
+  await expect(link).toHaveValue(overlongLink);
+  await expect(list.getByText('Ein Puzzle', { exact: true })).toHaveCount(0);
 });
 
 test('the wish lists of earlier years', async ({ page }) => {

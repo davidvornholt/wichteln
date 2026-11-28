@@ -230,11 +230,17 @@ const writeSeason = (sql: Sql, season: ImportedSeason) => {
             insert into participations (year, person_id)
             values (${season.year}, ${id})
           `;
+          // A person's wishes are listed by when they were written, and every
+          // row in the import's transaction shares one now(), so each wish is
+          // dated a microsecond after the one before it in the file.
           yield* Effect.forEach(
             wishesOf.get(name) ?? [],
-            (wish) => sql`
-              insert into wishes (year, person_id, title, note, url)
-              values (${season.year}, ${id}, ${wish.title}, ${wish.note}, ${wish.url})
+            (wish, index) => sql`
+              insert into wishes (year, person_id, title, note, url, created_at)
+              values (
+                ${season.year}, ${id}, ${wish.title}, ${wish.note}, ${wish.url},
+                now() + ${index} * interval '1 microsecond'
+              )
             `,
             { discard: true },
           );
