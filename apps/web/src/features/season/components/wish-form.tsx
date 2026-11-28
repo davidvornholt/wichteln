@@ -22,6 +22,9 @@ const fieldClass =
   'w-full border-2 border-field bg-card px-3 text-ink transition-colors placeholder:font-normal placeholder:text-ink-soft hover:border-ink-soft focus:border-ink focus:outline-none';
 const labelClass = 'mb-1.5 block font-bold text-[0.9375rem]';
 
+const tooLongLink =
+  'Der Link ist zu lang zum Speichern. Oft geht es auch ohne den Teil ab dem Fragezeichen.';
+
 const failedSaving =
   'Der Wunsch ist nicht gespeichert. Prüfe die Internetverbindung und versuch es noch einmal.';
 
@@ -48,6 +51,10 @@ export const WishForm = ({ wish, onSave, onCancel }: WishFormProps) => {
       );
       return;
     }
+    if (draft.url.length > wishLimits.url) {
+      setProblem(tooLongLink);
+      return;
+    }
     setSaving(true);
     setProblem(null);
     try {
@@ -65,7 +72,9 @@ export const WishForm = ({ wish, onSave, onCancel }: WishFormProps) => {
   };
 
   // The form checks the link itself, so a link without https:// is completed
-  // instead of refused in the browser's own words.
+  // instead of refused in the browser's own words. The link field has no
+  // maxLength, because the browser would cut a long pasted link without a
+  // word, and a cut link can lose the product it leads to.
   return (
     <form className="space-y-4" noValidate={true} onSubmit={submit}>
       <div>
@@ -106,7 +115,6 @@ export const WishForm = ({ wish, onSave, onCancel }: WishFormProps) => {
           className={`${fieldClass} h-12`}
           id={`${id}-url`}
           inputMode="url"
-          maxLength={wishLimits.url}
           onChange={(event) => setUrl(event.target.value)}
           placeholder="https://"
           type="url"
