@@ -22,7 +22,7 @@ export const loadSeason = createServerFn().handler(async () => {
       return yield* season.view(person.id);
     }),
   );
-  const unwrapped = view.kind === 'taking-part' && hasUnwrapped(view.year);
+  const unwrapped = view.kind === 'taking-part' && hasUnwrapped(view.year, person.id);
   return { person, view, unwrapped };
 });
 
@@ -30,8 +30,8 @@ export const loadSeason = createServerFn().handler(async () => {
 export const markUnwrapped = createServerFn({ method: 'POST' })
   .validator(decodeUnwrapping)
   .handler(async ({ data }) => {
-    await requirePerson();
-    rememberUnwrapped(data.year);
+    const person = await requirePerson();
+    rememberUnwrapped(data.year, person.id);
   });
 
 export const addWish = createServerFn({ method: 'POST' })

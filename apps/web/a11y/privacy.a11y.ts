@@ -153,3 +153,32 @@ test('of two links opened in one tab, the later one signs the device in', async 
     page.getByRole('button', { name: 'Angemeldet als Ida' }),
   ).toBeVisible();
 });
+
+test('the next person signing in on a shared device still finds their gift wrapped', async ({
+  page,
+}) => {
+  await signIn(page, 'Mara');
+  const remembered = page.waitForResponse(
+    (response) =>
+      response.request().method() === 'POST' &&
+      new URL(response.url()).pathname.startsWith('/_serverFn/'),
+  );
+  await page.getByRole('button', { name: 'Auspacken', exact: true }).click();
+  await remembered;
+  // The device remembers that Mara has unwrapped hers.
+  await page.reload();
+  await expect(
+    page.getByRole('heading', { name: 'Wunschzettel von Maximilian' }),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Angemeldet als Mara' }).click();
+  await page.getByRole('button', { name: 'Auf diesem Gerät abmelden' }).click();
+  await expect(page.getByRole('heading', { name: 'Wichteln' })).toBeVisible();
+  // Ida gives to Mara.
+  await signIn(page, 'Ida');
+  await expect(
+    page.getByRole('button', { name: 'Auspacken', exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'Wunschzettel von Mara' }),
+  ).toHaveCount(0);
+});
