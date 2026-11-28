@@ -22,7 +22,8 @@ export const loadSeason = createServerFn().handler(async () => {
       return yield* season.view(person.id);
     }),
   );
-  const unwrapped = view.kind === 'taking-part' && hasUnwrapped(view.year, person.id);
+  const unwrapped =
+    view.kind === 'taking-part' && hasUnwrapped(view.year, person.id);
   return { person, view, unwrapped };
 });
 
