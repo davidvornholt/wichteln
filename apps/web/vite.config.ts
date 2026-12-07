@@ -26,6 +26,10 @@ export default defineConfig({
     }),
     nitro({
       preset: 'bun',
+      // Caddy passes responses through uncompressed, so the build stores
+      // compressed copies of the scripts and styles and the server sends the
+      // one the browser accepts.
+      compressPublicAssets: { brotli: true, gzip: true },
       plugins: ['./src/shared/runtime/exit-on-close.ts'],
     }),
     viteReact(),
