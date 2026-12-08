@@ -1,9 +1,10 @@
-import { scanWcag22AaViolations } from '@davidvornholt/a11y-testing/axe';
+import { scanWcag22AaViolations } from '@davidvornholt/browser-testing/axe';
 import { expect } from '@playwright/test';
 import { welcomePath } from './family';
 import { signIn, test } from './fixtures';
 
 const welcomeAddress = /\/willkommen$/u;
+const giftHeading = /^Dein Wichtel/u;
 const listHeading = /^Dein Wunschzettel/u;
 const notALink = /^Das ist kein Link\./u;
 const exampleLink = /example\.com/u;
@@ -14,30 +15,11 @@ const strikeThickScarf = /^Streichen.*Ein dicker Schal$/u;
 const openLinkAgain =
   /öffne deinen Link dann noch einmal aus Davids Nachricht/u;
 
-test('the landing page for a device that is not signed in', async ({
-  page,
-}) => {
-  await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Wichteln' })).toBeVisible();
-  expect(await scanWcag22AaViolations(page)).toEqual([]);
-});
-
 test('a link that is no longer valid', async ({ page }) => {
   await page.goto(`/willkommen#${'x'.repeat(43)}`);
   await expect(
     page.getByRole('heading', { name: 'Dieser Link gilt nicht mehr' }),
   ).toBeVisible();
-  expect(await scanWcag22AaViolations(page)).toEqual([]);
-});
-
-test('the greeting after a personal link signs a device in', async ({
-  page,
-}) => {
-  await page.goto(welcomePath('Maximilian'));
-  await expect(
-    page.getByRole('button', { name: 'Zu deinem Geschenk' }),
-  ).toBeVisible();
-  await expect(page).toHaveURL(welcomeAddress);
   expect(await scanWcag22AaViolations(page)).toEqual([]);
 });
 
@@ -64,10 +46,17 @@ test('a sign-in that fails on the way to the server', async ({ page }) => {
   ).toBeVisible();
 });
 
-test('the wrapped gift and the unwrapped name with its wish list', async ({
+test('a personal link greets, and the gift unwraps to a name with its wish list', async ({
   page,
 }) => {
-  await signIn(page, 'Mara');
+  await page.goto(welcomePath('Mara'));
+  const onward = page.getByRole('button', { name: 'Zu deinem Geschenk' });
+  await expect(onward).toBeVisible();
+  // The link's secret leaves the address bar once the device is signed in.
+  await expect(page).toHaveURL(welcomeAddress);
+  expect(await scanWcag22AaViolations(page)).toEqual([]);
+  await onward.click();
+  await expect(page.getByRole('heading', { name: giftHeading })).toBeVisible();
   expect(await scanWcag22AaViolations(page)).toEqual([]);
   await page.getByRole('button', { name: 'Auspacken' }).click();
   await expect(
@@ -215,7 +204,9 @@ test('the wish lists of earlier years', async ({ page }) => {
   expect(await scanWcag22AaViolations(page)).toEqual([]);
 });
 
-test('the account menu', async ({ page }) => {
+test('the account menu signs the device out to the landing page', async ({
+  page,
+}) => {
   await signIn(page, 'Maximilian');
   await page.getByRole('button', { name: 'Angemeldet als Maximilian' }).click();
   await expect(
@@ -223,7 +214,9 @@ test('the account menu', async ({ page }) => {
   ).toBeVisible();
   expect(await scanWcag22AaViolations(page)).toEqual([]);
   await page.getByRole('button', { name: 'Auf diesem Gerät abmelden' }).click();
+  // Signed out, the device shows the landing page.
   await expect(page.getByRole('heading', { name: 'Wichteln' })).toBeVisible();
+  expect(await scanWcag22AaViolations(page)).toEqual([]);
 });
 
 test('someone who skips this year', async ({ page }) => {

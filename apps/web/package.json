@@ -10,7 +10,7 @@
     "admin": "bun .output/admin/admin.js",
     "check-types": "tsc --noEmit",
     "test": "bun test",
-    "test:a11y": "playwright install chromium && playwright test",
+    "test:browser": "playwright test",
     "icons:render": "bun scripts/render-app-icons.ts"
   },
   "dependencies": {
@@ -28,7 +28,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.0",
-    "@davidvornholt/a11y-testing": "workspace:*",
+    "@davidvornholt/browser-testing": "workspace:*",
     "@davidvornholt/typescript-config": "workspace:*",
     "@playwright/test": "1.65.0",
     "@tailwindcss/vite": "^4.3.5",
