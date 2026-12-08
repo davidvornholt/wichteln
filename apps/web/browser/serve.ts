@@ -1,16 +1,15 @@
-// The accessibility suite's web server: a fresh database with made-up
-// seasons, and the built app on top of it. The database is dropped when
-// Playwright stops the server.
-import process from 'node:process';
+// The browser journeys' web server: the production build on a fresh
+// database with made-up seasons, dropped when Playwright stops the server.
+import { serveOnFreshDatabase } from '@davidvornholt/browser-testing/fresh-database';
 import { Database, pgLayerForUrl } from '@wichteln/db/client';
-import { createTestDatabase } from '@wichteln/db/testing/postgres-test-database';
+import { migrateDatabase } from '@wichteln/db/migrate';
 import { Effect, Layer } from 'effect';
 import {
   AdminRepository,
   AdminRepositoryLive,
 } from '../src/features/admin/admin-repository';
 import { hashToken } from '../src/shared/auth/tokens';
-import { a11yPort, family } from './family';
+import { browserPort, family } from './family';
 
 const seed = Effect.gen(function* () {
   const admin = yield* AdminRepository;
@@ -60,37 +59,27 @@ const seed = Effect.gen(function* () {
   `;
 });
 
-const database = await createTestDatabase();
-await Effect.runPromise(
-  seed.pipe(
-    Effect.provide(
-      AdminRepositoryLive.pipe(Layer.provideMerge(pgLayerForUrl(database.url))),
-    ),
-  ),
-);
-
-const origin = `http://127.0.0.1:${a11yPort}`;
-// The server runs as in production, with its secure, host-only session
-// cookie, which Chromium accepts from 127.0.0.1 without HTTPS.
-const server = Bun.spawn(['bun', '.output/server/index.mjs'], {
-  env: {
-    ...process.env,
-    ...Object.fromEntries([
-      ['NODE_ENV', 'production'],
-      ['DATABASE_URL', database.url],
-      ['PORT', String(a11yPort)],
-      ['HOST', '127.0.0.1'],
-      ['PUBLIC_ORIGIN', origin],
-    ]),
+await serveOnFreshDatabase({
+  databasePrefix: 'wichteln_browser',
+  prepare: async (databaseUrl) => {
+    await Effect.runPromise(migrateDatabase(databaseUrl));
+    await Effect.runPromise(
+      seed.pipe(
+        Effect.provide(
+          AdminRepositoryLive.pipe(
+            Layer.provideMerge(pgLayerForUrl(databaseUrl)),
+          ),
+        ),
+      ),
+    );
   },
-  stdio: ['ignore', 'inherit', 'inherit'],
+  command: ['bun', '.output/server/index.mjs'],
+  // The server runs as in production, with its secure, host-only session
+  // cookie, which Chromium accepts from 127.0.0.1 without HTTPS.
+  environment: Object.fromEntries([
+    ['NODE_ENV', 'production'],
+    ['PORT', String(browserPort)],
+    ['HOST', '127.0.0.1'],
+    ['PUBLIC_ORIGIN', `http://127.0.0.1:${browserPort}`],
+  ]),
 });
-
-const stop = async () => {
-  server.kill();
-  await server.exited;
-  await database.drop();
-  process.exit(0);
-};
-process.on('SIGTERM', stop);
-process.on('SIGINT', stop);
