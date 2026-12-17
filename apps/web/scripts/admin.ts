@@ -9,7 +9,6 @@ import {
   AdminRepositoryLive,
 } from '../src/features/admin/admin-repository';
 import type { Status } from '../src/features/admin/admin-status';
-import { decodeImportFile } from '../src/features/admin/import-file';
 import { readPipedInput } from '../src/features/admin/piped-input';
 import type { DatabaseError } from '../src/shared/database-error';
 import { publicOrigin } from '../src/shared/env/server';
@@ -20,8 +19,7 @@ const usage = `Befehle:
   season open <Jahr> <Name>...
   season pairs <Jahr> < paare.txt, je Zeile <Schenkende>=<Beschenkte>
   link issue <Name>
-  link revoke <Name>
-  import < datei.json`;
+  link revoke <Name>`;
 
 // Wichteln started long after this year, so a smaller one is a typo.
 const earliestYear = 2000;
@@ -124,14 +122,6 @@ const commands: Record<string, Command> = {
     admin
       .revokeLinks(required(name))
       .pipe(Effect.andThen(say(`Die Links von ${name} gelten nicht mehr.`))),
-  import: (admin) =>
-    readStdin.pipe(
-      Effect.map((text) => decodeImportFile(JSON.parse(text))),
-      Effect.tap((file) => admin.importSeasons(file)),
-      Effect.flatMap((file) =>
-        say(`${file.seasons.length} Saison(s) importiert.`),
-      ),
-    ),
 };
 
 const [group = '', action = '', ...rest] = process.argv.slice(2);

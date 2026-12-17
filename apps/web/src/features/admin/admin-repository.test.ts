@@ -64,101 +64,17 @@ afterAll(async () => {
   await database.drop();
 });
 
-it('earlier seasons come in with their pairs and wishes', async () => {
-  await admin((repository) =>
-    repository.importSeasons({
-      people: [
-        { name: 'Mara', paper: 'kirsch' },
-        { name: 'Jonas', paper: 'tanne' },
-        { name: 'Paul', paper: 'senf' },
-      ],
-      seasons: [
-        {
-          year: 2024,
-          pairs: Object.fromEntries([
-            ['Mara', 'Jonas'],
-            ['Jonas', 'Paul'],
-            ['Paul', 'Mara'],
-          ]),
-          wishes: Object.fromEntries([
-            ['Jonas', [{ title: 'Spiel', note: null, url: null }]],
-          ]),
-        },
-        { year: 2023, pairs: {}, wishes: {} },
-      ],
-    }),
-  );
-  const status = await admin((repository) => repository.status);
-  expect(status.people.map((person) => person.name)).toEqual([
-    'Jonas',
-    'Mara',
-    'Paul',
-  ]);
-  expect(status.seasons.map((season) => season.year)).toEqual([2024]);
-  expect(status.seasons[0]?.participants).toEqual([
-    { name: 'Jonas', paired: true, wishes: 1 },
-    { name: 'Mara', paired: true, wishes: 0 },
-    { name: 'Paul', paired: true, wishes: 0 },
-  ]);
-});
-
-it('an import with a broken round writes nothing', async () => {
-  const message = await refusal((repository) =>
-    repository.importSeasons({
-      people: [{ name: 'Kemal', paper: 'pflaume' }],
-      seasons: [
-        {
-          year: 2022,
-          pairs: Object.fromEntries([['Kemal', 'Kemal']]),
-          wishes: {},
-        },
-      ],
-    }),
-  );
-  expect(message).toContain('Kemal würde sich selbst beschenken.');
-  const status = await admin((repository) => repository.status);
-  expect(status.people.map((person) => person.name)).not.toContain('Kemal');
-});
-
-it('an import that names someone nobody declared writes nothing', async () => {
-  const misspeltWish = await refusal((repository) =>
-    repository.importSeasons({
-      people: [{ name: 'Kemal', paper: 'pflaume' }],
-      seasons: [
-        {
-          year: 2022,
-          pairs: {},
-          wishes: Object.fromEntries([
-            ['Kemal', [{ title: 'Buch', note: null, url: null }]],
-            ['Kemaal', [{ title: 'Schal', note: null, url: null }]],
-          ]),
-        },
-      ],
-    }),
-  );
-  expect(misspeltWish).toBe('Niemand heißt Kemaal.');
-  const misspeltPair = await refusal((repository) =>
-    repository.importSeasons({
-      people: [{ name: 'Kemal', paper: 'pflaume' }],
-      seasons: [
-        {
-          year: 2022,
-          pairs: Object.fromEntries([
-            ['Kemal', 'Paol'],
-            ['Paol', 'Kemal'],
-          ]),
-          wishes: {},
-        },
-      ],
-    }),
-  );
-  expect(misspeltPair).toBe('Niemand heißt Paol.');
-  const status = await admin((repository) => repository.status);
-  expect(status.people.map((person) => person.name)).not.toContain('Kemal');
-  expect(await seasonYears()).toEqual([2023, 2024]);
-});
-
 it('a new person gets a paper nobody has yet', async () => {
+  await admin((repository) =>
+    Effect.forEach(
+      [
+        ['Mara', 'kirsch'],
+        ['Jonas', 'tanne'],
+        ['Paul', 'senf'],
+      ] as const,
+      ([name, paper]) => repository.addPerson(name, paper),
+    ),
+  );
   expect(
     await admin((repository) => repository.addPerson('Zoë', undefined)),
   ).toBe('kobalt');
@@ -200,15 +116,50 @@ it('a season takes only pairs that form a round', async () => {
     ]),
   );
   expect(await recipientOf(2026, 'Mara')).toBe('Zoë');
+  await run(
+    Effect.gen(function* () {
+      const sql = yield* Database;
+      yield* sql`
+        insert into wishes (year, person_id, title)
+        select 2026, id, 'Ein Spiel' from people where name = 'Jonas'
+      `;
+    }),
+  );
+  const status = await admin((repository) => repository.status);
+  expect(status.people.map((person) => person.name)).toEqual([
+    'Jonas',
+    'Mara',
+    'Paul',
+    'Zoë',
+  ]);
+  expect(status.seasons).toEqual([
+    {
+      year: 2026,
+      participants: [
+        { name: 'Jonas', paired: true, wishes: 1 },
+        { name: 'Mara', paired: true, wishes: 0 },
+        { name: 'Zoë', paired: true, wishes: 0 },
+      ],
+    },
+  ]);
+});
+
+it('an unknown participant leaves the current season in place', async () => {
+  expect(
+    await refusal((repository) =>
+      repository.openSeason(2027, ['Mara', 'Jnoas']),
+    ),
+  ).toBe('Niemand heißt Jnoas.');
+  expect(await seasonYears()).toEqual([2026]);
 });
 
 it('a season without anyone taking part is refused', async () => {
   expect(await refusal((repository) => repository.openSeason(2027, []))).toBe(
     'Für 2027 nimmt niemand teil.',
   );
-  expect(await seasonYears()).toEqual([2023, 2024, 2026]);
+  expect(await seasonYears()).toEqual([2026]);
   await admin((repository) => repository.openSeason(2027, ['Mara', 'Jonas']));
-  expect(await seasonYears()).toEqual([2023, 2024, 2026, 2027]);
+  expect(await seasonYears()).toEqual([2026, 2027]);
 });
 
 it('a new link replaces the old one and signs out its devices', async () => {
@@ -233,33 +184,4 @@ it('a new link replaces the old one and signs out its devices', async () => {
   expect(await refusal((repository) => repository.issueLink('Niemand'))).toBe(
     'Niemand heißt Niemand.',
   );
-});
-
-it('imported wishes keep the order of the file', async () => {
-  const titles = Array.from({ length: 10 }, (_, index) => `Wunsch ${index}`);
-  await admin((repository) =>
-    repository.importSeasons({
-      people: [],
-      seasons: [
-        {
-          year: 2021,
-          pairs: {},
-          wishes: Object.fromEntries([
-            ['Mara', titles.map((title) => ({ title, note: null, url: null }))],
-          ]),
-        },
-      ],
-    }),
-  );
-  // The archive and the season both list a person's wishes in this order.
-  const listed = await run(
-    Effect.gen(function* () {
-      const sql = yield* Database;
-      return yield* sql<{ readonly title: string }>`
-        select title from wishes where year = 2021
-        order by created_at, id
-      `;
-    }),
-  );
-  expect(listed.map((wish) => wish.title)).toEqual(titles);
 });

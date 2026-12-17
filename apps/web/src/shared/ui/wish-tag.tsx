@@ -25,8 +25,8 @@ const hostOf = (url: string) => {
   }
 };
 
-// A stored link that leads nowhere a browser can open, such as one from an
-// older list, is shown as text, so it never becomes a clickable action.
+// A stored link that leads nowhere a browser can open is shown as text, so it
+// never becomes a clickable action.
 const WishLink = ({ url }: { readonly url: string }) =>
   isWebAddress(url) ? (
     <a
