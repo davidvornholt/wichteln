@@ -1,7 +1,3 @@
-# Shared non-secret development configuration, keyed like secrets/dev.yaml
-# (apps.<name>, packages.<name>). `just dev-env-generate` composes each
-# workspace's .env.local from the dev layers. The local layer overrides the
-# shared layers. A key never lives in both this file and secrets/dev.yaml.
 apps:
   web:
     DATABASE_URL: &databaseUrl postgresql://wichteln:wichteln@127.0.0.1:15436/wichteln_dev

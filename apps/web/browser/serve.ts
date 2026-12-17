@@ -14,30 +14,33 @@ import { browserPort, family } from './family';
 const seed = Effect.gen(function* () {
   const admin = yield* AdminRepository;
   const sql = yield* Database;
-  yield* admin.importSeasons({
-    people: family.map(({ name, paper }) => ({ name, paper })),
-    seasons: [
-      {
-        year: 2024,
-        pairs: {},
-        wishes: Object.fromEntries([
-          [
-            'Kemal',
-            [
-              { title: 'Kletterseil', note: 'Mindestens 60 Meter', url: null },
-              {
-                title: 'Kaffeebohnen',
-                note: null,
-                url: 'https://example.com/kaffee',
-              },
-            ],
-          ],
-          ['Mara', [{ title: 'Wollsocken', note: 'Größe 38', url: null }]],
-        ]),
-      },
-      { year: 2025, pairs: {}, wishes: {} },
-    ],
-  });
+  yield* Effect.forEach(
+    family,
+    ({ name, paper }) => admin.addPerson(name, paper),
+    {
+      discard: true,
+    },
+  );
+  // Earlier seasons: 2024 with wish lists, and 2025 whose lists are lost.
+  yield* sql`insert into seasons (year) values (2024), (2025)`;
+  yield* sql`
+    insert into participations (year, person_id)
+    select 2024, id from people where name in ('Kemal', 'Mara')
+  `;
+  yield* Effect.forEach(
+    [
+      ['Kemal', 'Kletterseil', 'Mindestens 60 Meter', null],
+      ['Kemal', 'Kaffeebohnen', null, 'https://example.com/kaffee'],
+      ['Mara', 'Wollsocken', 'Größe 38', null],
+    ] as const,
+    ([name, title, note, url], index) => sql`
+      insert into wishes (year, person_id, title, note, url, created_at)
+      select 2024, id, ${title}, ${note}, ${url},
+        timestamptz '2024-12-01 12:00:00+00' + ${index} * interval '1 minute'
+      from people where name = ${name}
+    `,
+    { discard: true },
+  );
   yield* admin.openSeason(2026, ['Mara', 'Maximilian', 'Ida']);
   yield* admin.setPairs(2026, [
     ['Mara', 'Maximilian'],
