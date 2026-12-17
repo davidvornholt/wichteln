@@ -116,6 +116,15 @@ it('a season takes only pairs that form a round', async () => {
     ]),
   );
   expect(await recipientOf(2026, 'Mara')).toBe('Zoë');
+  await run(
+    Effect.gen(function* () {
+      const sql = yield* Database;
+      yield* sql`
+        insert into wishes (year, person_id, title)
+        select 2026, id, 'Ein Spiel' from people where name = 'Jonas'
+      `;
+    }),
+  );
   const status = await admin((repository) => repository.status);
   expect(status.people.map((person) => person.name)).toEqual([
     'Jonas',
@@ -127,12 +136,21 @@ it('a season takes only pairs that form a round', async () => {
     {
       year: 2026,
       participants: [
-        { name: 'Jonas', paired: true, wishes: 0 },
+        { name: 'Jonas', paired: true, wishes: 1 },
         { name: 'Mara', paired: true, wishes: 0 },
         { name: 'Zoë', paired: true, wishes: 0 },
       ],
     },
   ]);
+});
+
+it('an unknown participant leaves the current season in place', async () => {
+  expect(
+    await refusal((repository) =>
+      repository.openSeason(2027, ['Mara', 'Jnoas']),
+    ),
+  ).toBe('Niemand heißt Jnoas.');
+  expect(await seasonYears()).toEqual([2026]);
 });
 
 it('a season without anyone taking part is refused', async () => {
