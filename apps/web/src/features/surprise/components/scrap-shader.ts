@@ -1,4 +1,4 @@
-import { heights } from './paper-motion';
+import { strokes, tearLength, tearTop } from './paper-motion';
 import { paperCamera, paperCommon } from './paper-shader';
 
 export const scraps = 190;
@@ -6,12 +6,18 @@ export const scrapVertices = 15;
 export const sparks = 130;
 
 const flight = `
-uniform float uTornAt[${heights}];
-// When the tear passes a height, from the table in paper-motion.ts.
-float tornAt(float y) {
-  float share = clamp((1.0 - y) * 0.5, 0.0, 1.0) * float(${heights - 1});
-  int below = int(min(floor(share), float(${heights - 2})));
-  return mix(uTornAt[below], uTornAt[below + 1], share - float(below));
+// Every stroke of the tear: its start, its end, and the shares of the way
+// between which it tears.
+uniform vec4 uStrokes[${strokes.length}];
+// When the tear passes a height: tornAt in paper-motion.ts, solved for time.
+float momentAt(float y) {
+  float torn = (float(${tearTop}) - y) / float(${tearLength});
+  vec4 stroke = uStrokes[0];
+  for (int next = 1; next < ${strokes.length}; next += 1) {
+    if (torn > uStrokes[next].z) stroke = uStrokes[next];
+  }
+  float share = clamp((torn - stroke.z) / (stroke.w - stroke.z), 0.0, 1.0);
+  return mix(stroke.x, stroke.y, 0.5 - sin(asin(1.0 - 2.0 * share) / 3.0));
 }
 float random(float salt) { return hash(float(gl_InstanceID) * 1.37 + salt * 31.7 + 1.0); }
 `;
@@ -36,7 +42,7 @@ void main() {
   float y0 = 1.0 - 2.0 * random(1.0);
   float burst = step(0.55, random(2.0));
   // Half of them fly as the tear passes, the rest as the halves part.
-  float born = mix(tornAt(y0), uPart + 0.12 * random(3.0), burst);
+  float born = mix(momentAt(y0), uPart + 0.12 * random(3.0), burst);
   float age = uTime - born;
   if (age <= 0.0) {
     gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
@@ -86,7 +92,7 @@ void main() {
   bool front = normal.z > 0.0;
   if (!front) normal = -normal;
   float dotted = length(mod(vPattern, 22.1) - 11.05);
-  vec3 base = front ? mix(uPaper, vec3(1.0), 0.2 * smoothstep(3.06, 2.21, dotted)) : vec3(0.93, 0.9, 0.86);
+  vec3 base = front ? mix(uPaper, vec3(1.0), 0.2 * (1.0 - smoothstep(2.21, 3.06, dotted))) : vec3(0.93, 0.9, 0.86);
   // The torn rim shows the white inside of the paper.
   float rim = 0.32 * pow(noise2(vPattern * 0.22), 2.0);
   base = mix(vec3(0.8, 0.77, 0.73), base, smoothstep(rim, rim + 0.07, vInside));
@@ -104,7 +110,7 @@ uniform float uPixels;
 out float vBright;
 void main() {
   float y0 = 1.0 - 2.0 * random(41.0);
-  float age = uTime - tornAt(y0) - 0.25 * random(42.0);
+  float age = uTime - momentAt(y0) - 0.25 * random(42.0);
   float life = 1.3 + 1.9 * random(43.0);
   if (age <= 0.0 || age >= life) {
     gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
@@ -129,7 +135,7 @@ in float vBright;
 out vec4 colour;
 void main() {
   float d = length(gl_PointCoord - 0.5) * 2.0;
-  float soft = smoothstep(1.0, 0.0, d);
+  float soft = 1.0 - smoothstep(0.0, 1.0, d);
   colour = vec4(vec3(1.0, 0.72, 0.36) * soft * soft * vBright * 1.5, 0.0);
 }
 `;

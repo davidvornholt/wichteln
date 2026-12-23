@@ -140,7 +140,7 @@
 
     .surprise-plain {
       animation: surprise-draw-aside 1600ms cubic-bezier(0.6, 0, 0.8, 0.6)
-        var(--tear) both;
+        calc(var(--tear) - var(--elapsed)) both;
     }
   }
 }

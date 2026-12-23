@@ -4,7 +4,6 @@ import {
   glowAt,
   paperGoneMilliseconds,
   strainAt,
-  tearMoments,
   tornAt,
 } from './paper-motion';
 import { partMilliseconds, tearMilliseconds } from './surprise-timing';
@@ -16,15 +15,6 @@ it('the tear only ever runs down, from the top to the bottom', () => {
   expect(tornAt(partMilliseconds)).toBe(1);
   const torn = everyFrame.map(tornAt);
   expect(torn).toEqual(torn.toSorted((a, b) => a - b));
-});
-
-it('every height tears at the moment the tear passes it', () => {
-  tearMoments.forEach((moment, index) => {
-    expect(tornAt(moment * 1000)).toBeCloseTo(
-      index / (tearMoments.length - 1),
-      2,
-    );
-  });
 });
 
 it('the light has faded out before the paper stops being drawn', () => {

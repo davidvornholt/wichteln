@@ -11,7 +11,6 @@ type SurpriseTagProps = {
 // The tag tied to the ribbon: who the present is for, and who it is from.
 export const SurpriseTag = ({ name, paper, sender }: SurpriseTagProps) => (
   <div className="surprise-tag">
-    <div className="surprise-tag-string" />
     <div className="surprise-tag-card">
       <Paper className="h-5" paper={paper} tile={0.6} />
       <div className="px-5 pt-3 pb-4 text-center">

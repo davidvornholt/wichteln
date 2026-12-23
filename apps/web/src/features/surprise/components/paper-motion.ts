@@ -52,30 +52,10 @@ export const tornAt = (elapsed: number) =>
     0,
   );
 
-// When the tear reaches a share of the height, found by halving the time.
-const halvings = 14;
-const momentOf = (torn: number) => {
-  let before = tearMilliseconds;
-  let after = partMilliseconds;
-  for (let step = 0; step < halvings; step += 1) {
-    const middle = (before + after) / 2;
-    if (tornAt(middle) < torn) {
-      before = middle;
-    } else {
-      after = middle;
-    }
-  }
-  return after;
-};
-
-// The moments, in seconds, at which evenly spaced heights tear. A scrap flies
-// off when the tear passes it.
-export const heights = 24;
-const perSecond = 1000;
-export const tearMoments: ReadonlyArray<number> = Array.from(
-  { length: heights },
-  (_, index) => momentOf(index / (heights - 1)) / perSecond,
-);
+// Where the tear begins and how far it runs, in the shaders' units, in which
+// the screen reaches from 1 down to -1: from just above it to just below.
+export const tearTop = 1.12;
+export const tearLength = 2.34;
 
 const glowFadeMilliseconds = 1400;
 const flashRiseMilliseconds = 90;

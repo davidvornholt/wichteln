@@ -172,7 +172,7 @@ const vec3 WARM = vec3(1.0, 0.56, 0.2);
 vec3 print(vec2 flatPlace) {
   vec2 pixel = vec2(flatPlace.x + uAspect, 1.0 - flatPlace.y) * uPixels * 0.5;
   float dotted = length(mod(pixel, 22.1) - 11.05);
-  return mix(uPaper, vec3(1.0), 0.2 * smoothstep(3.06, 2.21, dotted));
+  return mix(uPaper, vec3(1.0), 0.2 * (1.0 - smoothstep(2.21, 3.06, dotted)));
 }
 
 // Crumpled paper is flat between sharp folds, so each fold tilts everything

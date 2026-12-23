@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { type CSSProperties, useEffect, useRef, useState } from 'react';
 import { Paper } from '../../../shared/ui/paper';
 import { paperGoneMilliseconds } from './paper-motion';
 import {
@@ -43,16 +43,22 @@ const start = (canvas: HTMLCanvasElement): PaperRenderer | null => {
 export const SurprisePaper = ({ tearing }: { readonly tearing: boolean }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const rendererRef = useRef<PaperRenderer | null>(null);
-  const [plain, setPlain] = useState(false);
+  const begunRef = useRef<number | null>(null);
+  // How far the reveal was when the plain sheet took over, or null while the
+  // canvas draws.
+  const [plainFrom, setPlainFrom] = useState<number | null>(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     const renderer = canvas === null ? null : start(canvas);
     rendererRef.current = renderer;
-    setPlain(renderer === null);
+    setPlainFrom(renderer === null ? 0 : null);
     // A phone may take the graphics card away from an app in the background,
     // which would leave the paper see-through.
-    const fallBack = () => setPlain(true);
+    const fallBack = () => {
+      const begun = begunRef.current;
+      setPlainFrom(begun === null ? 0 : performance.now() - begun);
+    };
     canvas?.addEventListener('webglcontextlost', fallBack);
     return () => canvas?.removeEventListener('webglcontextlost', fallBack);
   }, []);
@@ -78,6 +84,7 @@ export const SurprisePaper = ({ tearing }: { readonly tearing: boolean }) => {
     };
     cover();
     if (tearing) {
+      begunRef.current = begun;
       frame = requestAnimationFrame(tick);
     }
     window.addEventListener('resize', cover);
@@ -87,12 +94,17 @@ export const SurprisePaper = ({ tearing }: { readonly tearing: boolean }) => {
     };
   }, [tearing]);
 
-  return plain ? (
-    <div aria-hidden="true" className="surprise-plain">
+  return plainFrom === null ? (
+    <canvas className="surprise-sheet" ref={canvasRef} />
+  ) : (
+    <div
+      aria-hidden="true"
+      className="surprise-plain"
+      // biome-ignore lint/nursery/noInlineStyles: The sheet joins the reveal at the moment the canvas failed.
+      style={{ '--elapsed': `${plainFrom}ms` } as CSSProperties}
+    >
       <Paper className="surprise-sheet" paper="wrap" tile={1.7} />
       <div className="surprise-ribbon" />
     </div>
-  ) : (
-    <canvas className="surprise-sheet" ref={canvasRef} />
   );
 };

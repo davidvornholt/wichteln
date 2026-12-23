@@ -3,7 +3,9 @@ import {
   glowAt,
   paperGoneMilliseconds,
   strainAt,
-  tearMoments,
+  strokes,
+  tearLength,
+  tearTop,
   tornAt,
 } from './paper-motion';
 import {
@@ -48,9 +50,13 @@ const triangle = 3;
 const sharpest = 2;
 // Half the height of the ribbon, in CSS pixels.
 const halfRibbon = 32;
-// The tear starts above the screen and ends below it.
-const tearTop = 1.12;
-const tearLength = 2.34;
+// Each stroke as the four numbers the shaders read, its times in seconds.
+const strokeNumbers = strokes.flatMap(({ start, end, from, to }) => [
+  start / perSecond,
+  end / perSecond,
+  from,
+  to,
+]);
 
 const programs = (gl: WebGL2RenderingContext) => {
   const sheet = linkProgram(gl, sheetVertex, sheetFragment);
@@ -98,7 +104,7 @@ export const createPaperRenderer = (
     gl.uniform1f(at('uFlash'), flashAt(elapsed));
     gl.uniform1f(at('uPixels'), innerHeight);
     gl.uniform1f(at('uBand'), (halfRibbon * 2) / innerHeight);
-    gl.uniform1fv(at('uTornAt[0]'), tearMoments);
+    gl.uniform4fv(at('uStrokes[0]'), strokeNumbers);
     gl.uniform3fv(at('uPaper'), colours.paper);
     gl.uniform3fv(at('uCard'), colours.card);
     gl.uniform3fv(at('uAccent'), colours.accent);
