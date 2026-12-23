@@ -44,12 +44,13 @@
     },
     {
       // The administrator's command line, the build scripts, and the
-      // accessibility suite's server run only under Bun, never in a browser,
+      // browser suite's server run only under Bun, never in a browser,
       // which is what noNodejsModules protects. The `Bun` global comes from
       // that runtime.
       "includes": [
         "apps/web/scripts/**",
-        "apps/web/a11y/serve.ts",
+        "apps/web/browser/admin-command.ts",
+        "apps/web/browser/serve.ts",
         "packages/db/src/migrate-cli.ts"
       ],
       "javascript": { "globals": ["Bun"] },
@@ -60,7 +61,7 @@
     {
       // The accessibility suite's server hands its own environment, plus the
       // test database and port, to the app it starts.
-      "includes": ["apps/web/a11y/serve.ts"],
+      "includes": ["apps/web/browser/serve.ts"],
       "linter": { "rules": { "style": { "noProcessEnv": "off" } } }
     },
     {

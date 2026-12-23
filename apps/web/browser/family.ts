@@ -12,6 +12,17 @@ export const family = [
   { name: 'Ida', paper: 'senf', secret: secretFor('Ida') },
   // Took part only in earlier seasons.
   { name: 'Kemal', paper: 'kobalt', secret: secretFor('Kemal') },
+  // Each belongs to one test of surprise.browser.ts.
+  { name: 'Annemarie', paper: 'senf', secret: secretFor('Annemarie') },
+  { name: 'Emil', paper: 'tanne', secret: secretFor('Emil') },
+  { name: 'Frieda', paper: 'kirsch', secret: secretFor('Frieda') },
+  { name: 'Theo', paper: 'kobalt', secret: secretFor('Theo') },
+  { name: 'Greta', paper: 'senf', secret: secretFor('Greta') },
+  { name: 'Hanno', paper: 'tanne', secret: secretFor('Hanno') },
+  { name: 'Ingrid', paper: 'kirsch', secret: secretFor('Ingrid') },
+  { name: 'Jakob', paper: 'kobalt', secret: secretFor('Jakob') },
+  { name: 'Lotte', paper: 'tanne', secret: secretFor('Lotte') },
+  { name: 'Konrad', paper: 'senf', secret: secretFor('Konrad') },
 ] as const;
 
 export type FamilyName = (typeof family)[number]['name'];

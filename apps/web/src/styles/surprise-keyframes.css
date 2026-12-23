@@ -1,0 +1,152 @@
+/* The movements of the surprise in surprise.css and surprise-film.css. */
+@keyframes surprise-arrive {
+  from {
+    transform: translateY(-102%);
+  }
+}
+
+@keyframes surprise-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes surprise-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes surprise-appear {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes surprise-vanish {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes surprise-sway {
+  0%,
+  100% {
+    rotate: -2.2deg;
+  }
+
+  50% {
+    rotate: 2.2deg;
+  }
+}
+
+@keyframes surprise-tag-drop {
+  20% {
+    transform: translateY(-14px) rotate(4deg);
+  }
+
+  to {
+    transform: translateY(95vh) rotate(38deg);
+  }
+}
+
+@keyframes surprise-tremble {
+  25% {
+    transform: translate(1.5px, -1px);
+  }
+
+  75% {
+    transform: translate(-1.5px, 1px);
+  }
+}
+
+@keyframes surprise-ribbon-left {
+  to {
+    transform: translateX(-104%) rotate(-9deg) scaleY(0.7);
+  }
+}
+
+@keyframes surprise-ribbon-right {
+  to {
+    transform: translateX(104%) rotate(9deg) scaleY(0.7);
+  }
+}
+
+@keyframes surprise-tear {
+  from {
+    mask-size: 100% 0%;
+  }
+
+  to {
+    mask-size: 100% 130%;
+  }
+}
+
+@keyframes surprise-part-left {
+  18% {
+    transform: translateX(-3%) rotate(-1.5deg);
+  }
+
+  to {
+    transform: translateX(-78%) rotate(-24deg) rotateY(48deg);
+  }
+}
+
+@keyframes surprise-part-right {
+  18% {
+    transform: translateX(3%) rotate(1.5deg);
+  }
+
+  to {
+    transform: translateX(78%) rotate(24deg) rotateY(-48deg);
+  }
+}
+
+@keyframes surprise-flash {
+  0% {
+    opacity: 0;
+  }
+
+  10% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes surprise-frame {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes surprise-credit {
+  0%,
+  100% {
+    opacity: 0;
+  }
+
+  25%,
+  70% {
+    opacity: 1;
+  }
+}
+
+@keyframes surprise-rise {
+  from {
+    transform: translateY(210%);
+  }
+}
+
+@keyframes surprise-settle {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}

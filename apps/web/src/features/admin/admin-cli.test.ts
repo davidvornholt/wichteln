@@ -95,3 +95,33 @@ it('a draw passed as arguments is refused', async () => {
   expect(output).toContain('Befehle:');
   expect(await recipients()).toEqual(before);
 });
+
+it('the words of a surprise come in on stdin and never show up in the output', async () => {
+  const words = {
+    sender: 'Jonas',
+    greeting: 'Eins habe ich noch.',
+    title: 'Nordsee 2023',
+    subtitle: 'Der Urlaubsfilm.',
+    invitation: 'Wir schauen ihn zusammen.',
+  };
+  const prepared = await runAdmin(
+    ['surprise', 'prepare', 'Mara'],
+    JSON.stringify(words),
+  );
+  expect(prepared.exitCode).toBe(0);
+  expect(prepared.output).toContain('ist noch verborgen');
+  expect(prepared.output).not.toContain(words.title);
+  const released = await runAdmin(['surprise', 'release', 'Mara'], '');
+  expect(released.exitCode).toBe(0);
+});
+
+it('a surprise with a missing word or for nobody is refused', async () => {
+  const incomplete = await runAdmin(
+    ['surprise', 'prepare', 'Zoë'],
+    '{"sender":"Jonas"}',
+  );
+  expect(incomplete.exitCode).toBe(1);
+  const nobody = await runAdmin(['surprise', 'release', 'Zoë'], '');
+  expect(nobody.exitCode).toBe(1);
+  expect(nobody.output).toContain('Für Zoë liegt keine Überraschung bereit.');
+});

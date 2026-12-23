@@ -1,0 +1,204 @@
+/* What lies behind the paper of a surprise: the title over the sea, and the
+   ticket that stays on the home page. The moments are those of
+   surprise.css. */
+@layer components {
+  /* The film. */
+  .surprise-frame {
+    position: absolute;
+    inset-inline: 0;
+    block-size: 7%;
+    background: oklch(0.08 0.02 268);
+    animation: surprise-frame 1800ms var(--ease-unwrap) var(--part) both;
+  }
+
+  .surprise-frame[data-edge="top"] {
+    inset-block-start: 0;
+    transform-origin: 50% 0;
+  }
+
+  .surprise-frame[data-edge="bottom"] {
+    inset-block-end: 0;
+    transform-origin: 50% 100%;
+  }
+
+  .surprise-credit {
+    position: absolute;
+    inset-inline: 1.5rem;
+    inset-block-start: 58%;
+    font-size: 1.375rem;
+    font-weight: 700;
+    text-align: center;
+    text-shadow:
+      0 0 10px oklch(0.1 0.03 268),
+      0 0 26px oklch(0.1 0.03 268);
+    animation: surprise-credit 2700ms ease-in-out var(--credit) both;
+  }
+
+  .surprise-stage[data-phase="revealed"] .surprise-credit {
+    display: none;
+  }
+
+  /* The title stands on the horizon and is cut off below it, so its letters
+     come up from behind it. */
+  .surprise-title {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: calc(100% - var(--horizon));
+    container-type: inline-size;
+    overflow: clip;
+    font-family: var(--font-display);
+    font-weight: 800;
+    text-transform: uppercase;
+  }
+
+  .surprise-title-lines {
+    display: block;
+    font-size: min(
+      calc(84cqi / (var(--letters) * 0.5)),
+      calc(35vh / (var(--lines) * 0.86))
+    );
+    line-height: 0.86;
+    text-align: center;
+    text-shadow: 0 0 0.12em oklch(0.3 0.12 20 / 0.45);
+  }
+
+  .surprise-title-line {
+    display: block;
+    block-size: 0.86em;
+    white-space: nowrap;
+  }
+
+  .surprise-title-letter {
+    display: inline-block;
+    animation: surprise-rise 1500ms cubic-bezier(0.16, 0.9, 0.24, 1)
+      calc(var(--title) + var(--wait)) both;
+  }
+
+  .surprise-title[data-mirrored="true"] {
+    inset-block: var(--horizon) auto;
+    opacity: 0.3;
+    transform: scaleY(-0.62);
+    transform-origin: 50% 0;
+    translate: 0 62%;
+    filter: blur(2.5px);
+    mask: linear-gradient(transparent 20%, oklch(0 0 0));
+  }
+
+  /* Darkens the water behind the words, which would drown in its glitter. */
+  .surprise-scrim {
+    position: absolute;
+    inset-inline: 0;
+    inset-block: 54% 0;
+    background: linear-gradient(
+      transparent,
+      oklch(0.16 0.05 235 / 0.72) 24%,
+      oklch(0.14 0.045 240 / 0.8)
+    );
+    animation: surprise-appear 1600ms ease-out calc(var(--subtitle) - 700ms)
+      both;
+  }
+
+  .surprise-words {
+    position: absolute;
+    inset-inline: 0;
+    inset-block: 60% calc(9% + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-inline: 1.5rem;
+    overflow-y: auto;
+    text-align: center;
+    text-shadow: 0 1px 14px oklch(0.1 0.03 268 / 0.9);
+  }
+
+  .surprise-subtitle {
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.2;
+    text-wrap: balance;
+    animation: surprise-settle 1100ms ease-out var(--subtitle) both;
+  }
+
+  .surprise-invitation {
+    margin-block-start: 0.75rem;
+    margin-inline: auto;
+    max-inline-size: 30ch;
+    font-size: 1.125rem;
+    line-height: 1.45;
+    text-wrap: balance;
+    animation: surprise-settle 1100ms ease-out var(--invitation) both;
+  }
+
+  .surprise-take {
+    flex-shrink: 0;
+    margin-block-start: auto;
+    animation: surprise-settle 700ms ease-out both;
+  }
+
+  /* On a phone held sideways, the words get the room below the horizon. */
+  @media (max-height: 30rem) {
+    .surprise-words {
+      inset-block-start: 57%;
+    }
+
+    .surprise-subtitle {
+      font-size: 1.25rem;
+    }
+
+    .surprise-invitation {
+      margin-block-start: 0.25rem;
+      max-inline-size: none;
+      font-size: 1rem;
+    }
+  }
+
+  /* The cinema ticket on the home page, its stub torn off along the right. */
+  .ticket-shadow {
+    filter: drop-shadow(0 2px 5px oklch(0.21 0.03 268 / 0.25));
+  }
+
+  .ticket {
+    display: flex;
+    background: var(--color-card);
+    mask:
+      radial-gradient(
+        circle 5px at 100% 8px,
+        transparent 4.5px,
+        oklch(0 0 0) 5px
+      )
+      0 0 / 100% 16px;
+  }
+
+  .ticket-picture {
+    inline-size: 5.5rem;
+    flex-shrink: 0;
+    background:
+      radial-gradient(
+        circle at 50% 50%,
+        oklch(0.92 0.12 85) 1.45rem,
+        oklch(0.8 0.17 60 / 0.7) 1.5rem,
+        transparent 3.4rem
+      )
+      0 0 / 100% 58% no-repeat,
+      repeating-linear-gradient(
+        transparent 0 7px,
+        oklch(0.8 0.15 60 / 0.35) 7px 9px
+      )
+      0 100% / 100% 42% no-repeat,
+      linear-gradient(
+        oklch(0.24 0.08 280),
+        oklch(0.45 0.15 355) 30%,
+        oklch(0.7 0.18 45) 58%,
+        oklch(0.32 0.07 225) 58%,
+        oklch(0.22 0.05 230)
+      );
+  }
+}
+
+@layer reduced-motion {
+  @media (prefers-reduced-motion: reduce) {
+    .surprise-credit {
+      display: none;
+    }
+  }
+}
