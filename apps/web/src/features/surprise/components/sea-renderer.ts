@@ -1,4 +1,5 @@
 import { fragmentShader, vertexShader } from './sea-shader';
+import { linkProgram } from './web-gl';
 
 export type SeaFrame = {
   readonly seconds: number;
@@ -23,33 +24,6 @@ const cornersOfOneTriangle = new Float32Array([-1, -1, beyond, -1, -1, beyond]);
 const valuesPerCorner = 2;
 const corners = 3;
 
-const compile = (
-  gl: WebGLRenderingContext,
-  type: GLenum,
-  source: string,
-): WebGLShader | null => {
-  const shader = gl.createShader(type);
-  if (shader === null) {
-    return null;
-  }
-  gl.shaderSource(shader, source);
-  gl.compileShader(shader);
-  return shader;
-};
-
-const link = (gl: WebGLRenderingContext) => {
-  const vertex = compile(gl, gl.VERTEX_SHADER, vertexShader);
-  const fragment = compile(gl, gl.FRAGMENT_SHADER, fragmentShader);
-  const program = gl.createProgram();
-  if (vertex === null || fragment === null || program === null) {
-    return null;
-  }
-  gl.attachShader(program, vertex);
-  gl.attachShader(program, fragment);
-  gl.linkProgram(program);
-  return gl.getProgramParameter(program, gl.LINK_STATUS) ? program : null;
-};
-
 // Prepares the canvas to draw the sea, or returns null where the browser
 // can't, in which case the painted sky behind the canvas stays visible.
 export const createSeaRenderer = (
@@ -64,7 +38,7 @@ export const createSeaRenderer = (
   if (gl === null) {
     return null;
   }
-  const program = link(gl);
+  const program = linkProgram(gl, vertexShader, fragmentShader);
   if (program === null) {
     return null;
   }

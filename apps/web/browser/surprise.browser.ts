@@ -10,7 +10,8 @@ import { test } from './fixtures';
 const phone = { width: 390, height: 844 };
 const turned = { width: 844, height: 390 };
 const betweenChecks = 10_000;
-const pastTheReveal = 10_700;
+const pastTheReveal = 11_700;
+const paperIsGone = 8000;
 
 const words = {
   sender: 'Kemal',
@@ -144,6 +145,7 @@ test('without a canvas or sound the surprise still opens', async ({ page }) => {
   await prepare('Theo');
   await release('Theo');
   await enter(page, 'Theo');
+  await expect(page.locator('.surprise-plain')).toBeVisible();
   const remembered = page.waitForResponse(isPost);
   await tearOpen(page);
   await remembered;
@@ -154,6 +156,29 @@ test('without a canvas or sound the surprise still opens', async ({ page }) => {
   await expect(ticket(page)).toBeVisible();
   await page.reload();
   await expect(ticket(page)).toBeVisible();
+});
+
+test('paper that loses its graphics card late does not cover the reveal again', async ({
+  page,
+}) => {
+  await page.clock.install();
+  await prepare('Paula');
+  await release('Paula');
+  await enter(page, 'Paula');
+  await tearOpen(page);
+  await page.clock.fastForward(paperIsGone);
+  await page
+    .locator('canvas.surprise-sheet')
+    .evaluate((canvas: HTMLCanvasElement) =>
+      canvas
+        .getContext('webgl2')
+        ?.getExtension('WEBGL_lose_context')
+        ?.loseContext(),
+    );
+  await expect(page.locator('.surprise-plain')).toBeAttached();
+  await expect(page.locator('.surprise-plain')).not.toBeInViewport({
+    timeout: 500,
+  });
 });
 
 test('a surprise reaches every page, and an open page follows its withdrawal and replacement', async ({

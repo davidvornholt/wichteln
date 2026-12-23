@@ -1,65 +1,110 @@
-import type { Paper as PaperName } from '@wichteln/db/papers';
-import type { CSSProperties } from 'react';
-import { FitName } from '../../../shared/ui/fit-name';
+import { type CSSProperties, useEffect, useRef, useState } from 'react';
 import { Paper } from '../../../shared/ui/paper';
-import { halfPolygon, type Side, tearPath } from './torn-edge';
+import { paperGoneMilliseconds } from './paper-motion';
+import {
+  createPaperRenderer,
+  type PaperColours,
+  type PaperRenderer,
+} from './paper-renderer';
 
-const sides: ReadonlyArray<Side> = ['left', 'right'];
-
-const clip = (side: Side, core: boolean) =>
-  ({ clipPath: halfPolygon(side, core) }) as CSSProperties;
-
-// The paper over the whole screen, in two halves that meet along the tear.
-export const SurprisePaper = () => (
-  <div aria-hidden="true" className="surprise-paper">
-    {/* Lies under both halves until they part, so no seam gives away where the
-        paper will tear. */}
-    <Paper className="surprise-whole" paper="wrap" tile={1.7} />
-    {sides.map((side) => (
-      <div className="surprise-half" data-side={side} key={side}>
-        {/* biome-ignore lint/nursery/noInlineStyles: The torn edge is geometry, not a design token. */}
-        <div className="surprise-half-core" style={clip(side, true)} />
-        <Paper
-          className="surprise-half-print"
-          paper="wrap"
-          style={clip(side, false)}
-          tile={1.7}
-        />
-      </div>
-    ))}
-    <svg
-      aria-hidden="true"
-      className="surprise-tear"
-      preserveAspectRatio="none"
-      viewBox="0 0 100 100"
-    >
-      <path d={tearPath} data-layer="glow" />
-      <path d={tearPath} data-layer="core" />
-    </svg>
-    <div className="surprise-ribbon" data-side="left" />
-    <div className="surprise-ribbon" data-side="right" />
-  </div>
-);
-
-type SurpriseTagProps = {
-  readonly name: string;
-  readonly paper: PaperName;
-  readonly sender: string;
+// The browser turns any CSS colour into the bytes the shaders need.
+const readColours = (element: Element): PaperColours | null => {
+  const pen = new OffscreenCanvas(1, 1).getContext('2d');
+  if (pen === null) {
+    return null;
+  }
+  const style = getComputedStyle(element);
+  const read = (token: string) => {
+    pen.fillStyle = style.getPropertyValue(token);
+    pen.fillRect(0, 0, 1, 1);
+    const [red = 0, green = 0, blue = 0] = pen.getImageData(0, 0, 1, 1).data;
+    const brightest = 255;
+    return [red / brightest, green / brightest, blue / brightest] as const;
+  };
+  return {
+    paper: read('--color-wrap'),
+    card: read('--color-card'),
+    accent: read('--color-accent'),
+  };
 };
 
-// The tag tied to the ribbon: who the present is for, and who it is from.
-export const SurpriseTag = ({ name, paper, sender }: SurpriseTagProps) => (
-  <div className="surprise-tag">
-    <div className="surprise-tag-string" />
-    <div className="surprise-tag-card">
-      <Paper className="h-5" paper={paper} tile={0.6} />
-      <div className="px-5 pt-3 pb-4 text-center">
-        <span className="block font-bold text-ink-soft text-sm">Für</span>
-        <FitName className="mt-1" name={name} />
-        <span className="mt-3 block font-bold text-ink-soft text-sm">
-          Von {sender}
-        </span>
-      </div>
+// Any failure to start leaves the plain paper, so the present still opens.
+const start = (canvas: HTMLCanvasElement): PaperRenderer | null => {
+  try {
+    const colours = readColours(canvas);
+    return colours === null ? null : createPaperRenderer(canvas, colours);
+  } catch {
+    return null;
+  }
+};
+
+// The paper over the whole screen. Without WebGL it is a plain sheet that
+// styles/surprise.css draws aside.
+export const SurprisePaper = ({ tearing }: { readonly tearing: boolean }) => {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const rendererRef = useRef<PaperRenderer | null>(null);
+  const begunRef = useRef<number | null>(null);
+  // How far the reveal was when the plain sheet took over, or null while the
+  // canvas draws.
+  const [plainFrom, setPlainFrom] = useState<number | null>(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const renderer = canvas === null ? null : start(canvas);
+    rendererRef.current = renderer;
+    setPlainFrom(renderer === null ? 0 : null);
+    // A phone may take the graphics card away from an app in the background,
+    // which would leave the paper see-through.
+    const fallBack = () => {
+      const begun = begunRef.current;
+      setPlainFrom(begun === null ? 0 : performance.now() - begun);
+    };
+    canvas?.addEventListener('webglcontextlost', fallBack);
+    return () => canvas?.removeEventListener('webglcontextlost', fallBack);
+  }, []);
+
+  useEffect(() => {
+    const renderer = rendererRef.current;
+    if (renderer === null) {
+      return;
+    }
+    const begun = performance.now();
+    let frame = 0;
+    let elapsed = 0;
+    const cover = () => {
+      renderer.resize();
+      renderer.draw(elapsed);
+    };
+    const tick = (now: number) => {
+      elapsed = Math.max(now - begun, 0);
+      renderer.draw(elapsed);
+      if (elapsed < paperGoneMilliseconds) {
+        frame = requestAnimationFrame(tick);
+      }
+    };
+    cover();
+    if (tearing) {
+      begunRef.current = begun;
+      frame = requestAnimationFrame(tick);
+    }
+    window.addEventListener('resize', cover);
+    return () => {
+      window.removeEventListener('resize', cover);
+      cancelAnimationFrame(frame);
+    };
+  }, [tearing]);
+
+  return plainFrom === null ? (
+    <canvas className="surprise-sheet" ref={canvasRef} />
+  ) : (
+    <div
+      aria-hidden="true"
+      className="surprise-plain"
+      // biome-ignore lint/nursery/noInlineStyles: The sheet joins the reveal at the moment the canvas failed.
+      style={{ '--elapsed': `${plainFrom}ms` } as CSSProperties}
+    >
+      <Paper className="surprise-sheet" paper="wrap" tile={1.7} />
+      <div className="surprise-ribbon" />
     </div>
-  </div>
-);
+  );
+};

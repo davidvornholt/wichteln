@@ -1,6 +1,7 @@
 // The sound of the reveal, made on the spot: the ribbon snaps, the paper
 // tears, and the sea washes in. Phones allow sound only after a press, so the
 // press that starts the reveal also starts this.
+import { tornAt } from './paper-motion';
 import {
   partMilliseconds,
   revealMilliseconds,
@@ -14,7 +15,7 @@ const quiet = 0.0001;
 const fadeOutSeconds = 0.8;
 
 const snap = { frequency: 2600, loudness: 0.5, seconds: 0.07 };
-const tear = { from: 1900, to: 4200, loudness: 0.34, grains: 46 };
+const tear = { from: 1900, to: 4200, loudness: 0.34, grains: 110 };
 const thud = { from: 82, to: 34, loudness: 0.7, seconds: 0.9 };
 const surf = { cutoff: 520, bright: 1500, loudness: 0.3, swell: 0.13 };
 const surfDepth = 0.12;
@@ -66,7 +67,8 @@ const playSnap = (
   source.stop(at + snap.seconds);
 };
 
-// Paper tears fibre by fibre, so its noise crackles instead of hissing.
+// Paper tears fibre by fibre, so its noise crackles instead of hissing, and it
+// is as loud as the tear is fast.
 const playTear = (
   context: AudioContext,
   buffer: AudioBuffer,
@@ -82,10 +84,13 @@ const playTear = (
   filter.frequency.setValueAtTime(tear.from, from);
   filter.frequency.linearRampToValueAtTime(tear.to, until);
   const grain = (until - from) / tear.grains;
+  const span = partMilliseconds - tearMilliseconds;
+  const tornBy = (index: number) =>
+    tornAt(tearMilliseconds + (index / tear.grains) * span);
   for (let index = 0; index < tear.grains; index += 1) {
-    const growing = (index + 1) / tear.grains;
+    const speed = (tornBy(index + 1) - tornBy(index)) * tear.grains;
     gain.gain.setValueAtTime(
-      tear.loudness * growing * Math.random(),
+      tear.loudness * Math.min(speed, 2) * Math.random(),
       from + index * grain,
     );
   }
