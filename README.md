@@ -35,3 +35,5 @@ bun run --cwd apps/web admin surprise withdraw <Name>
 `season pairs` reads the draw from a file, one `giver=recipient` per line, which keeps it out of the command line that `bun run` echoes, out of the shell history, and off the screen. A new season becomes the current one, and every earlier season moves to the archive. `link issue` prints the new personal link and revokes the person's earlier ones, which signs out their devices.
 
 A surprise is a present for one person on top of the round, such as an invitation to a film evening. `surprise prepare` reads its words as JSON with `sender`, `greeting`, `title`, `subtitle`, and `invitation`, and keeps it hidden. `surprise release` shows it, within ten seconds if the person has the app open. `surprise withdraw` hides it and wraps it again.
+
+If the app was deployed since the person last opened it, have them close and reopen it before the release, because an open app keeps running the version it was opened with.

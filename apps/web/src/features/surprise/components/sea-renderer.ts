@@ -12,7 +12,7 @@ export type SeaRenderer = {
 };
 
 // Where the horizon ends up, as a share of the height from the bottom.
-// .surprise-title in styles/surprise.css stands on the same line.
+// .surprise-title in styles/surprise-film.css stands on the same line.
 const horizon = 0.5;
 // The waves are soft enough that more pixels than these would only cost
 // battery and frames.

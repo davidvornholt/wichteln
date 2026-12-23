@@ -1,12 +1,19 @@
-// A present from outside the round, as the person it is for sees it.
+// A present that comes on top of the round, for one person.
 export type Surprise = {
-  // Who it is from.
+  // New with every release, so an open page notices when the surprise was
+  // withdrawn or replaced in between.
+  readonly releaseId: string;
   readonly sender: string;
-  // The line above the wrapped present.
   readonly greeting: string;
   readonly title: string;
   readonly subtitle: string;
-  // What happens next, such as where to watch the film.
   readonly invitation: string;
   readonly opened: boolean;
+};
+
+// What the server knows about the person this device is signed in as now,
+// who may be another one than when the page was loaded.
+export type SurpriseCheck = {
+  readonly personId: string | null;
+  readonly surprise: Surprise | null;
 };

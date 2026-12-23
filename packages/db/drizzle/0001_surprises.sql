@@ -6,7 +6,7 @@ CREATE TABLE "surprises" (
 	"subtitle" text NOT NULL,
 	"invitation" text NOT NULL,
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
-	"released_at" timestamp with time zone,
+	"release_id" uuid,
 	"opened_at" timestamp with time zone
 );
 --> statement-breakpoint

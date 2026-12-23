@@ -1,5 +1,5 @@
 {
-  "id": "70ef4778-2766-4bd1-b793-b31d0c161521",
+  "id": "1522c83c-3fb2-4f55-a049-b803f163759d",
   "prevId": "d02da0e6-6242-473e-8a70-effd86c32b20",
   "version": "7",
   "dialect": "postgresql",
@@ -374,9 +374,9 @@
           "notNull": true,
           "default": "now()"
         },
-        "released_at": {
-          "name": "released_at",
-          "type": "timestamp with time zone",
+        "release_id": {
+          "name": "release_id",
+          "type": "uuid",
           "primaryKey": false,
           "notNull": false
         },

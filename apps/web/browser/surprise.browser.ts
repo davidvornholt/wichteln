@@ -22,8 +22,11 @@ const words = {
 
 test.use({ viewport: phone });
 
-const prepare = (name: FamilyName) =>
-  runAdmin(['surprise', 'prepare', name], JSON.stringify(words));
+const prepare = (name: FamilyName, changes: Partial<typeof words> = {}) =>
+  runAdmin(
+    ['surprise', 'prepare', name],
+    JSON.stringify({ ...words, ...changes }),
+  );
 
 const release = (name: FamilyName) => runAdmin(['surprise', 'release', name]);
 
@@ -38,6 +41,10 @@ const wrapped = (page: playwright.Page) =>
   page.getByRole('dialog', { name: words.greeting });
 const unwrapped = (page: playwright.Page) =>
   page.getByRole('dialog', { name: words.title });
+const archive = (page: playwright.Page) =>
+  page.getByRole('tab', { name: '2025' });
+const isPost = (response: playwright.Response) =>
+  response.request().method() === 'POST';
 const ticket = (page: playwright.Page) =>
   page.getByRole('region', { name: 'Deine Kinokarte' });
 const tearOpen = (page: playwright.Page) =>
@@ -68,9 +75,7 @@ test('a surprise stays hidden until its release, then covers the open page and l
   await expect(wrapped(page)).toBeVisible();
   expect(await scanWcag22AaViolations(page)).toEqual([]);
 
-  const remembered = page.waitForResponse(
-    (response) => response.request().method() === 'POST',
-  );
+  const remembered = page.waitForResponse(isPost);
   await tearOpen(page);
   await remembered;
   await expect(takeTicket(page)).toHaveCount(0);
@@ -130,14 +135,116 @@ test('without a canvas or sound the surprise still opens', async ({ page }) => {
   await page.clock.install();
   await page.addInitScript(() => {
     HTMLCanvasElement.prototype.getContext = () => null;
-    Reflect.deleteProperty(globalThis, 'AudioContext');
+    globalThis.AudioContext = class {
+      constructor() {
+        throw new Error('No audio device.');
+      }
+    } as unknown as typeof AudioContext;
   });
   await prepare('Theo');
   await release('Theo');
   await enter(page, 'Theo');
+  const remembered = page.waitForResponse(isPost);
   await tearOpen(page);
+  await remembered;
   await page.clock.fastForward(pastTheReveal);
   await expect(unwrapped(page)).toBeVisible();
+  await expect(page.locator('.surprise-sea')).toBeHidden();
   await takeTicket(page).click();
   await expect(ticket(page)).toBeVisible();
+  await page.reload();
+  await expect(ticket(page)).toBeVisible();
+});
+
+test('a surprise reaches every page, and an open page follows its withdrawal and replacement', async ({
+  page,
+}) => {
+  await page.clock.install();
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await prepare('Greta');
+  await enter(page, 'Greta');
+  await page.getByRole('link', { name: 'Früher' }).click();
+  await expect(archive(page)).toBeVisible();
+  await release('Greta');
+  await page.clock.fastForward(betweenChecks);
+  await expect(wrapped(page)).toBeVisible();
+
+  await runAdmin(['surprise', 'withdraw', 'Greta']);
+  await page.clock.fastForward(betweenChecks);
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+
+  await prepare('Greta', { title: 'Harz 2022' });
+  await release('Greta');
+  // Coming back to the page checks at once.
+  await page.evaluate(() =>
+    document.dispatchEvent(new Event('visibilitychange')),
+  );
+  await expect(wrapped(page)).toBeVisible();
+  await tearOpen(page);
+  // The ticket waits on the home page, so taking it leads there.
+  await takeTicket(page).click();
+  await expect(home(page)).toBeVisible();
+  await expect(ticket(page)).toContainText('Harz 2022');
+});
+
+test('a page of someone who is no longer signed in never shows or opens the surprise of the next person', async ({
+  context,
+  page,
+}) => {
+  await prepare('Hanno');
+  await release('Hanno');
+  await prepare('Ingrid', { greeting: 'Für dich allein.' });
+  await release('Ingrid');
+  await enter(page, 'Hanno');
+  await expect(wrapped(page)).toBeVisible();
+  const other = await context.newPage();
+  await other.goto(welcomePath('Ingrid'));
+  await expect(other.getByRole('heading', { name: 'Ingrid' })).toBeVisible();
+  // Hanno's page doesn't know yet, and opens only its own surprise.
+  const remembered = page.waitForResponse(isPost);
+  await tearOpen(page);
+  await remembered;
+  await page.evaluate(() =>
+    document.dispatchEvent(new Event('visibilitychange')),
+  );
+  await expect(
+    page.getByRole('dialog', { name: 'Für dich allein.' }),
+  ).toBeVisible();
+  await expect(page.getByRole('dialog')).toContainText('Ingrid');
+});
+
+test('a surprise opened on another device leaves its ticket on this one', async ({
+  browser,
+  page,
+}) => {
+  await page.clock.install();
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await prepare('Jakob');
+  await enter(page, 'Jakob');
+  await expect(home(page)).toBeVisible();
+  await release('Jakob');
+  const tablet = await browser.newContext({ reducedMotion: 'reduce' });
+  const other = await tablet.newPage();
+  await enter(other, 'Jakob');
+  const remembered = other.waitForResponse(isPost);
+  await tearOpen(other);
+  await remembered;
+  await tablet.close();
+  await page.clock.fastForward(betweenChecks);
+  await expect(ticket(page)).toBeVisible();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+});
+
+test('a long greeting never pushes the button out of reach on a phone held sideways', async ({
+  page,
+}) => {
+  await page.setViewportSize(turned);
+  await prepare('Konrad', {
+    greeting: 'Ich habe da noch eine kleine Überraschung für dich zu Hause!',
+    sender: 'Kemal und seine ganze Familie',
+  });
+  await release('Konrad');
+  await enter(page, 'Konrad');
+  await tearOpen(page);
+  await expect(unwrapped(page)).toBeVisible();
 });

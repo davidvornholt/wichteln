@@ -4,10 +4,13 @@ import {
   Outlet,
   Scripts,
   useLocation,
+  useNavigate,
 } from '@tanstack/react-router';
 import { MotionConfig } from 'motion/react';
 import type { ReactNode } from 'react';
 import { signOut } from '../features/access/server-fns';
+import { SurprisePresent } from '../features/surprise/components/surprise-present';
+import { checkSurprise } from '../features/surprise/server-fns';
 import { getViewer } from '../shared/auth/viewer-fn';
 import { AppFrame } from '../shared/ui/app-frame';
 import { Button } from '../shared/ui/button';
@@ -28,7 +31,9 @@ const RootDocument = ({ children }: { readonly children: ReactNode }) => (
 
 const RootLayout = () => {
   const { viewer } = Route.useRouteContext();
+  const surprise = Route.useLoaderData();
   const { pathname } = useLocation();
+  const navigate = useNavigate();
   const page = <Outlet />;
   return (
     <MotionConfig reducedMotion="user">
@@ -45,6 +50,13 @@ const RootLayout = () => {
           }}
           person={viewer}
         >
+          <SurprisePresent
+            atHome={pathname === '/'}
+            initial={surprise}
+            key={viewer.id}
+            onGoHome={() => navigate({ to: '/' })}
+            person={viewer}
+          />
           {page}
         </AppFrame>
       )}
@@ -97,6 +109,11 @@ export const Route = createRootRoute({
     ],
   }),
   beforeLoad: async () => ({ viewer: await getViewer() }),
+  // Only the first page needs it, so the ticket is there from the start. An
+  // open page checks for itself, and no page waits for a surprise that fails
+  // to load.
+  loader: () => checkSurprise().catch(() => null),
+  staleTime: Number.POSITIVE_INFINITY,
   shellComponent: RootDocument,
   component: RootLayout,
   errorComponent: RootError,

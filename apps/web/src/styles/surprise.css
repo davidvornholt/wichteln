@@ -144,6 +144,7 @@
     justify-items: center;
     padding: calc(1.5rem + env(safe-area-inset-top)) 1.5rem
       calc(1.5rem + env(safe-area-inset-bottom));
+    overflow: hidden auto;
   }
 
   .surprise-greeting {
@@ -188,6 +189,7 @@
   /* The reveal. */
   .surprise-stage[data-phase="revealing"] {
     .surprise-front {
+      overflow: hidden;
       pointer-events: none;
     }
 

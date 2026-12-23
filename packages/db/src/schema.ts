@@ -140,6 +140,7 @@ export const surprises = pgTable('surprises', {
   subtitle: text().notNull(),
   invitation: text().notNull(),
   createdAt: createdAt(),
-  releasedAt: timestamp({ withTimezone: true }),
+  // Set while the surprise is released, and new with every release.
+  releaseId: uuid(),
   openedAt: timestamp({ withTimezone: true }),
 });

@@ -35,6 +35,9 @@ const use = <A, E>(
 const seenBy = (personId: string) =>
   use((surprises) => surprises.forPerson(personId));
 
+const releaseOf = async (personId: string) =>
+  (await seenBy(personId))?.releaseId ?? '';
+
 beforeAll(async () => {
   database = await createTestDatabase();
   runtime = ManagedRuntime.make(
@@ -66,24 +69,37 @@ afterAll(async () => {
 it('only its person sees a surprise, and only once it is released', async () => {
   await use((surprises) => surprises.prepare('Mara', words));
   expect(await seenBy(mara)).toBeNull();
-  // Opening what is still hidden changes nothing.
-  await use((surprises) => surprises.markOpened(mara));
   await use((surprises) => surprises.release('Mara'));
-  expect(await seenBy(mara)).toEqual({ ...words, opened: false });
+  expect(await seenBy(mara)).toEqual({
+    ...words,
+    releaseId: expect.any(String),
+    opened: false,
+  });
   expect(await seenBy(jonas)).toBeNull();
 });
 
 it('an opened surprise stays opened when it is released again', async () => {
-  await use((surprises) => surprises.markOpened(mara));
+  const release = await releaseOf(mara);
+  await use((surprises) => surprises.markOpened(jonas, release));
+  expect((await seenBy(mara))?.opened).toBe(false);
+  await use((surprises) => surprises.markOpened(mara, release));
   await use((surprises) => surprises.release('Mara'));
-  expect(await seenBy(mara)).toEqual({ ...words, opened: true });
+  expect(await seenBy(mara)).toEqual({
+    ...words,
+    releaseId: release,
+    opened: true,
+  });
 });
 
 it('withdrawing hides a surprise and wraps it again', async () => {
+  const withdrawn = await releaseOf(mara);
   await use((surprises) => surprises.withdraw('Mara'));
   expect(await seenBy(mara)).toBeNull();
   await use((surprises) => surprises.release('Mara'));
-  expect(await seenBy(mara)).toEqual({ ...words, opened: false });
+  expect(await releaseOf(mara)).not.toBe(withdrawn);
+  // A page that still shows the withdrawn release can't open the new one.
+  await use((surprises) => surprises.markOpened(mara, withdrawn));
+  expect((await seenBy(mara))?.opened).toBe(false);
 });
 
 it('preparing anew replaces the words and hides the surprise', async () => {

@@ -38,7 +38,12 @@ export const Sea = ({ motion }: { readonly motion: SeaMotion }) => {
   useEffect(() => {
     const canvas = canvasRef.current;
     const renderer = canvas === null ? null : createSeaRenderer(canvas);
-    if (canvas === null || renderer === null) {
+    if (canvas === null) {
+      return;
+    }
+    // A canvas that can't draw would lie black over the painted sky.
+    canvas.hidden = renderer === null;
+    if (renderer === null) {
       return;
     }
     let frame = 0;

@@ -1,7 +1,6 @@
 // The sound of the reveal, made on the spot: the ribbon snaps, the paper
 // tears, and the sea washes in. Phones allow sound only after a press, so the
-// press that starts the reveal also starts this. A silenced phone stays
-// silent, and without Web Audio the reveal plays without sound.
+// press that starts the reveal also starts this.
 import {
   partMilliseconds,
   revealMilliseconds,
@@ -138,13 +137,7 @@ const playSurf = (
   source.start(at);
 };
 
-// Starts the sound and returns how to fade it out.
-export const playReveal = (): (() => void) => {
-  if (typeof AudioContext === 'undefined') {
-    return () => undefined;
-  }
-  const context = new AudioContext();
-  const output = context.createGain();
+const schedule = (context: AudioContext, output: AudioNode) => {
   output.connect(context.destination);
   const buffer = noiseBuffer(context);
   const now = context.currentTime;
@@ -156,6 +149,34 @@ export const playReveal = (): (() => void) => {
   });
   playThud(context, output, moment(partMilliseconds));
   playSurf(context, buffer, output, moment(partMilliseconds));
+};
+
+const close = (context: AudioContext) => {
+  context.close().catch(() => undefined);
+};
+
+const start = () => {
+  const context = new AudioContext();
+  try {
+    const output = context.createGain();
+    schedule(context, output);
+    return { context, output };
+  } catch (error) {
+    close(context);
+    throw error;
+  }
+};
+
+// Starts the sound and returns how to fade it out. A browser that has no Web
+// Audio, or fails to start it, plays the reveal without sound.
+export const playReveal = (): (() => void) => {
+  let playing: ReturnType<typeof start> | null = null;
+  try {
+    playing = start();
+  } catch {
+    return () => undefined;
+  }
+  const { context, output } = playing;
   let stopped = false;
   return () => {
     if (stopped) {
@@ -165,8 +186,6 @@ export const playReveal = (): (() => void) => {
     const end = context.currentTime + fadeOutSeconds;
     output.gain.setValueAtTime(1, context.currentTime);
     output.gain.linearRampToValueAtTime(0, end);
-    setTimeout(() => {
-      context.close().catch(() => undefined);
-    }, fadeOutSeconds * perSecond);
+    setTimeout(() => close(context), fadeOutSeconds * perSecond);
   };
 };

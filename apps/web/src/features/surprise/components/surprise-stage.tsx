@@ -73,6 +73,7 @@ export const SurpriseStage = ({
   }, [phase]);
 
   const unwrap = () => {
+    onUnwrap();
     if (prefersStillness()) {
       setMotion('still');
       setPhase('revealed');
@@ -82,7 +83,6 @@ export const SurpriseStage = ({
       hushRef.current = playReveal();
       vibrate(revealVibration());
     }
-    onUnwrap();
   };
 
   return (

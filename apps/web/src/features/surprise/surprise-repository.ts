@@ -17,8 +17,10 @@ export class SurpriseRepository extends Context.Service<
     readonly forPerson: (
       personId: string,
     ) => Effect.Effect<Surprise | null, DatabaseError>;
+    // Does nothing if that release was withdrawn or is another person's.
     readonly markOpened: (
       personId: string,
+      releaseId: string,
     ) => Effect.Effect<void, DatabaseError>;
     // Replaces an earlier surprise. The new one is wrapped and unreleased.
     readonly prepare: (
@@ -40,21 +42,22 @@ export const SurpriseRepositoryLive = Layer.effect(
       personId: string,
     ) {
       const [surprise] = yield* sql<Surprise>`
-        select sender, greeting, title, subtitle, invitation,
+        select release_id as "releaseId", sender, greeting, title, subtitle, invitation,
           opened_at is not null as opened
         from surprises
-        where person_id = ${personId} and released_at is not null
+        where person_id = ${personId} and release_id is not null
       `.pipe(Effect.mapError(databaseFailure('load a surprise')));
       return surprise ?? null;
     });
 
     const markOpened = Effect.fn('SurpriseRepository.markOpened')(function* (
       personId: string,
+      releaseId: string,
     ) {
       yield* sql`
         update surprises set opened_at = now()
         where person_id = ${personId}
-          and released_at is not null and opened_at is null
+          and release_id = ${releaseId} and opened_at is null
       `.pipe(Effect.mapError(databaseFailure('open a surprise')));
     });
 
@@ -74,7 +77,7 @@ export const SurpriseRepositoryLive = Layer.effect(
           title = excluded.title,
           subtitle = excluded.subtitle,
           invitation = excluded.invitation,
-          released_at = null,
+          release_id = null,
           opened_at = null
         returning person_id
       `.pipe(Effect.mapError(databaseFailure('prepare a surprise')));
@@ -87,7 +90,7 @@ export const SurpriseRepositoryLive = Layer.effect(
       name: string,
     ) {
       const released = yield* sql`
-        update surprises set released_at = coalesce(released_at, now())
+        update surprises set release_id = coalesce(release_id, gen_random_uuid())
         where person_id = (select id from people where name = ${name})
         returning person_id
       `.pipe(Effect.mapError(databaseFailure('release a surprise')));
@@ -100,7 +103,7 @@ export const SurpriseRepositoryLive = Layer.effect(
       name: string,
     ) {
       const withdrawn = yield* sql`
-        update surprises set released_at = null, opened_at = null
+        update surprises set release_id = null, opened_at = null
         where person_id = (select id from people where name = ${name})
         returning person_id
       `.pipe(Effect.mapError(databaseFailure('withdraw a surprise')));
