@@ -126,3 +126,20 @@ export const sessions = pgTable(
   },
   (table) => [index('sessions_by_link').on(table.linkId)],
 );
+
+// A present from outside the round, such as a film, that waits for one person
+// in the app. They see nothing of it before it is released. The words on it
+// name the family, so they live here and not in the code.
+export const surprises = pgTable('surprises', {
+  personId: uuid()
+    .primaryKey()
+    .references(() => people.id, { onDelete: 'cascade' }),
+  sender: text().notNull(),
+  greeting: text().notNull(),
+  title: text().notNull(),
+  subtitle: text().notNull(),
+  invitation: text().notNull(),
+  createdAt: createdAt(),
+  releasedAt: timestamp({ withTimezone: true }),
+  openedAt: timestamp({ withTimezone: true }),
+});

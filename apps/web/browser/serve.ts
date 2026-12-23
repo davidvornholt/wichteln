@@ -9,6 +9,7 @@ import {
   AdminRepositoryLive,
 } from '../src/features/admin/admin-repository';
 import { hashToken } from '../src/shared/auth/tokens';
+import { rememberDatabase } from './admin-command';
 import { browserPort, family } from './family';
 
 const seed = Effect.gen(function* () {
@@ -75,6 +76,7 @@ await serveOnFreshDatabase({
         ),
       ),
     );
+    await rememberDatabase(databaseUrl);
   },
   command: ['bun', '.output/server/index.mjs'],
   // The server runs as in production, with its secure, host-only session
