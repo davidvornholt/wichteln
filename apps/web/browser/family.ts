@@ -21,6 +21,7 @@ export const family = [
   { name: 'Hanno', paper: 'tanne', secret: secretFor('Hanno') },
   { name: 'Ingrid', paper: 'kirsch', secret: secretFor('Ingrid') },
   { name: 'Jakob', paper: 'kobalt', secret: secretFor('Jakob') },
+  { name: 'Lotte', paper: 'tanne', secret: secretFor('Lotte') },
   { name: 'Konrad', paper: 'senf', secret: secretFor('Konrad') },
 ] as const;
 

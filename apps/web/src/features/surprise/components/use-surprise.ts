@@ -15,9 +15,9 @@ const stateOf = (surprise: Surprise | null): State => ({
   shown: surprise !== null && !surprise.opened,
 });
 
-// What a check changes. The surprise that is already here stays as it is, so
-// a check never interrupts its reveal, and one that was opened on another
-// device meanwhile leaves its ticket here too.
+// What a check changes. A surprise this page opened stays as it is, so a check
+// never interrupts its reveal. One opened on another device meanwhile leaves
+// its ticket here too.
 const receive = (state: State, next: Surprise | null): State => {
   const { surprise } = state;
   if (next?.releaseId !== surprise?.releaseId) {
@@ -25,7 +25,7 @@ const receive = (state: State, next: Surprise | null): State => {
   }
   return surprise === null || surprise.opened || next?.opened !== true
     ? state
-    : { ...state, surprise: next };
+    : stateOf(next);
 };
 
 // Looks for a surprise while the page is open, and at once when the person
@@ -36,15 +36,21 @@ export const useSurprise = (personId: string, initial: Surprise | null) => {
 
   useEffect(() => {
     let left = false;
+    let asked = 0;
+    let answered = 0;
     const check = () => {
       if (document.visibilityState !== 'visible') {
         return;
       }
+      asked += 1;
+      const order = asked;
       checkSurprise()
         .then((found) => {
-          if (left) {
+          // Checks can overlap, and an older answer must not undo a newer one.
+          if (left || order < answered) {
             return;
           }
+          answered = order;
           if (found.personId === personId) {
             setState((current) => receive(current, found.surprise));
           } else {

@@ -213,6 +213,49 @@ test('a page of someone who is no longer signed in never shows or opens the surp
   await expect(page.getByRole('dialog')).toContainText('Ingrid');
 });
 
+test('a check answered late never takes away the surprise a newer one brought', async ({
+  page,
+}) => {
+  await page.clock.install();
+  await prepare('Lotte');
+  await enter(page, 'Lotte');
+  await expect(home(page)).toBeVisible();
+  const comeBack = () =>
+    page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  const held = Promise.withResolvers<void>();
+  const letGo = Promise.withResolvers<void>();
+  await page.route(
+    '**/_serverFn/**',
+    async (route) => {
+      // The server answers before the release, and the answer arrives later.
+      // Playwright's own request lacks this header, and the server refuses it.
+      const response = await route.fetch({
+        headers: {
+          ...(await route.request().allHeaders()),
+          'sec-fetch-site': 'same-origin',
+        },
+      });
+      expect(response.ok()).toBe(true);
+      held.resolve();
+      await letGo.promise;
+      await route.fulfill({ response });
+    },
+    { times: 1 },
+  );
+  const lateRequest = page.waitForEvent('request');
+  await comeBack();
+  await held.promise;
+  await release('Lotte');
+  await comeBack();
+  await expect(wrapped(page)).toBeVisible();
+  await tearOpen(page);
+  letGo.resolve();
+  const lateResponse = await (await lateRequest).response();
+  await lateResponse?.finished();
+  await page.clock.fastForward(pastTheReveal);
+  await expect(takeTicket(page)).toBeVisible();
+});
+
 test('a surprise opened on another device leaves its ticket on this one', async ({
   browser,
   page,
@@ -223,6 +266,8 @@ test('a surprise opened on another device leaves its ticket on this one', async 
   await enter(page, 'Jakob');
   await expect(home(page)).toBeVisible();
   await release('Jakob');
+  await page.clock.fastForward(betweenChecks);
+  await expect(wrapped(page)).toBeVisible();
   const tablet = await browser.newContext({ reducedMotion: 'reduce' });
   const other = await tablet.newPage();
   await enter(other, 'Jakob');
