@@ -4,13 +4,11 @@ import type { SignedInPerson } from '../../../shared/auth/signed-in-person';
 import { Button } from '../../../shared/ui/button';
 import type { Surprise } from '../surprise';
 import { playReveal } from './reveal-sound';
+import { revealVibration } from './reveal-vibration';
 import { Sea, type SeaMotion } from './sea';
-import { SurprisePaper, SurpriseTag } from './surprise-paper';
-import {
-  revealMilliseconds,
-  revealVibration,
-  timingStyle,
-} from './surprise-timing';
+import { SurprisePaper } from './surprise-paper';
+import { SurpriseTag } from './surprise-tag';
+import { revealMilliseconds, timingStyle } from './surprise-timing';
 import { SurpriseTitle } from './surprise-title';
 
 type Phase = 'wrapped' | 'revealing' | 'revealed';
@@ -123,8 +121,7 @@ export const SurpriseStage = ({
       )}
       {phase === 'revealed' ? null : (
         <>
-          <SurprisePaper />
-          <div className="surprise-flash" />
+          <SurprisePaper tearing={phase === 'revealing'} />
           <div className="surprise-front">
             <h2 className="surprise-greeting" id={greetingId}>
               {surprise.greeting}

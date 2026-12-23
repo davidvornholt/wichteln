@@ -10,7 +10,7 @@ import { test } from './fixtures';
 const phone = { width: 390, height: 844 };
 const turned = { width: 844, height: 390 };
 const betweenChecks = 10_000;
-const pastTheReveal = 10_700;
+const pastTheReveal = 11_700;
 
 const words = {
   sender: 'Kemal',
@@ -144,6 +144,7 @@ test('without a canvas or sound the surprise still opens', async ({ page }) => {
   await prepare('Theo');
   await release('Theo');
   await enter(page, 'Theo');
+  await expect(page.locator('.surprise-plain')).toBeVisible();
   const remembered = page.waitForResponse(isPost);
   await tearOpen(page);
   await remembered;

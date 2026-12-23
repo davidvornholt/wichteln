@@ -27,12 +27,6 @@
   }
 }
 
-@keyframes surprise-vanish {
-  to {
-    opacity: 0;
-  }
-}
-
 @keyframes surprise-sway {
   0%,
   100% {
@@ -51,72 +45,6 @@
 
   to {
     transform: translateY(95vh) rotate(38deg);
-  }
-}
-
-@keyframes surprise-tremble {
-  25% {
-    transform: translate(1.5px, -1px);
-  }
-
-  75% {
-    transform: translate(-1.5px, 1px);
-  }
-}
-
-@keyframes surprise-ribbon-left {
-  to {
-    transform: translateX(-104%) rotate(-9deg) scaleY(0.7);
-  }
-}
-
-@keyframes surprise-ribbon-right {
-  to {
-    transform: translateX(104%) rotate(9deg) scaleY(0.7);
-  }
-}
-
-@keyframes surprise-tear {
-  from {
-    mask-size: 100% 0%;
-  }
-
-  to {
-    mask-size: 100% 130%;
-  }
-}
-
-@keyframes surprise-part-left {
-  18% {
-    transform: translateX(-3%) rotate(-1.5deg);
-  }
-
-  to {
-    transform: translateX(-78%) rotate(-24deg) rotateY(48deg);
-  }
-}
-
-@keyframes surprise-part-right {
-  18% {
-    transform: translateX(3%) rotate(1.5deg);
-  }
-
-  to {
-    transform: translateX(78%) rotate(24deg) rotateY(-48deg);
-  }
-}
-
-@keyframes surprise-flash {
-  0% {
-    opacity: 0;
-  }
-
-  10% {
-    opacity: 1;
-  }
-
-  100% {
-    opacity: 0;
   }
 }
 
@@ -148,5 +76,11 @@
   from {
     opacity: 0;
     transform: translateY(14px);
+  }
+}
+
+@keyframes surprise-draw-aside {
+  to {
+    transform: translateY(-104%);
   }
 }
