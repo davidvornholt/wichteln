@@ -115,6 +115,29 @@ test('writing, changing, and striking off wishes', async ({ page }) => {
   await page.getByRole('link', { name: 'Wunschzettel' }).click();
   await expect(page.getByRole('heading', { name: listHeading })).toBeVisible();
   expect(await scanWcag22AaViolations(page)).toEqual([]);
+  // On a low laptop window, a field reached with Tab, and the text typed into
+  // it, scroll into view above the tab bar.
+  const viewport = page.viewportSize();
+  await page.setViewportSize({ width: 1280, height: 650 });
+  const tabBar = page.getByRole('navigation', { name: 'Bereiche' });
+  const tabToAndType = async (label: string) => {
+    await page.keyboard.press('Tab');
+    const field = page.getByLabel(label);
+    await expect(field).toBeFocused();
+    await page.keyboard.type('x');
+    const fieldBox = await field.boundingBox();
+    const barBox = await tabBar.boundingBox();
+    expect((fieldBox?.y ?? 0) + (fieldBox?.height ?? 0)).toBeLessThanOrEqual(
+      barBox?.y ?? 0,
+    );
+    await field.clear();
+  };
+  await page.getByLabel('Was wünschst du dir?').focus();
+  await tabToAndType('Details (optional)');
+  await tabToAndType('Link (optional)');
+  if (viewport !== null) {
+    await page.setViewportSize(viewport);
+  }
   await page.getByLabel('Was wünschst du dir?').fill('Ein warmer Schal');
   await page.getByLabel('Link (optional)').fill('kein Link');
   await page.getByRole('button', { name: 'Auf den Zettel' }).click();
