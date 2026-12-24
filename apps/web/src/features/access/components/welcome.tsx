@@ -2,6 +2,7 @@ import { useNavigate, useRouter } from '@tanstack/react-router';
 import { ArrowRight } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 import { useEffect, useState } from 'react';
+import { showPerson } from '../../../shared/auth/shown-person';
 import type { SignedInPerson } from '../../../shared/auth/signed-in-person';
 import { Button } from '../../../shared/ui/button';
 import { FitName } from '../../../shared/ui/fit-name';
@@ -50,6 +51,14 @@ const arrive = (): Promise<Arrival> => {
     // The previous sign-in never rejects, because it ends in its own catch.
     arrival = (arrival ?? Promise.resolve())
       .then(() => redeemInvitation({ data: { token: secret } }))
+      .then((result) => {
+        // From now on this tab shows the person of this link, also when it
+        // showed someone else before.
+        if (result.kind === 'signed-in') {
+          showPerson(result.person.id);
+        }
+        return result;
+      })
       .catch(() => ({ kind: 'failed' }) as const);
   }
   arrival ??= Promise.resolve({ kind: 'incomplete' } as const);
@@ -89,8 +98,10 @@ export const Welcome = () => {
       };
       pending
         .then(async (result) => {
-          if (result.kind === 'signed-in') {
-            // The frame needs to know who is signed in now.
+          // The frame needs to know who is signed in now. An earlier sign-in
+          // leaves that to the latest, which may have signed in someone else
+          // meanwhile.
+          if (result.kind === 'signed-in' && pending === arrival) {
             await router.invalidate();
           }
           show(result);

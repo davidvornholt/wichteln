@@ -182,3 +182,46 @@ test('the next person signing in on a shared device still finds their gift wrapp
     page.getByRole('heading', { name: 'Wunschzettel von Mara' }),
   ).toHaveCount(0);
 });
+
+test('a tab left open by one person never acts for whoever signed in since', async ({
+  context,
+  page,
+}) => {
+  await signIn(page, 'Mara');
+  await page.getByRole('link', { name: 'Wunschzettel' }).click();
+  await expect(page.getByRole('heading', { name: listHeading })).toBeVisible();
+  const otherTab = await context.newPage();
+  await otherTab.goto(welcomePath('Ida'));
+  await expect(
+    otherTab.getByRole('button', { name: 'Zu deinem Geschenk' }),
+  ).toBeVisible();
+  // A wish written in Mara's tab is saved for nobody, and the tab loads again
+  // as Ida.
+  await expect(
+    page.getByRole('button', { name: 'Angemeldet als Mara' }),
+  ).toBeVisible();
+  await page.getByLabel('Was wünschst du dir?').fill('Ein Kompass');
+  const reloaded = page.waitForEvent('load');
+  await page.getByRole('button', { name: 'Auf den Zettel' }).click();
+  await reloaded;
+  await expect(
+    page.getByRole('button', { name: 'Angemeldet als Ida' }),
+  ).toBeVisible();
+  await expect(page.getByRole('heading', { name: listHeading })).toBeVisible();
+  await expect(page.getByText('Ein Kompass')).toHaveCount(0);
+  // Going to another page loads the tab again too, so nothing the router kept
+  // of Ida stays in it.
+  await otherTab.goto(welcomePath('Mara'));
+  await expect(
+    otherTab.getByRole('button', { name: 'Zu deinem Geschenk' }),
+  ).toBeVisible();
+  const loadedAgain = page.waitForEvent('load');
+  await page.getByRole('link', { name: 'Wichtel', exact: true }).click();
+  await loadedAgain;
+  await expect(
+    page.getByRole('button', { name: 'Angemeldet als Mara' }),
+  ).toBeVisible();
+  await page.getByRole('link', { name: 'Wunschzettel' }).click();
+  await expect(page.getByRole('heading', { name: listHeading })).toBeVisible();
+  await expect(page.getByText('Ein Kompass')).toHaveCount(0);
+});

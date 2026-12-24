@@ -7,6 +7,7 @@ import {
   writeSessionCookie,
 } from '../../shared/auth/session-cookie';
 import type { SignedInPerson } from '../../shared/auth/signed-in-person';
+import { viewerMiddleware } from '../../shared/auth/viewer-middleware';
 import { serverRuntime } from '../../shared/runtime/server';
 
 const Invitation = Schema.Struct({ token: Schema.String });
@@ -33,15 +34,18 @@ export const redeemInvitation = createServerFn({ method: 'POST' })
   });
 
 // Signs this device out. The personal link keeps working on other devices.
-export const signOut = createServerFn({ method: 'POST' }).handler(async () => {
-  const token = readSessionCookie();
-  if (token !== undefined) {
-    await serverRuntime.runPromise(
-      Effect.gen(function* () {
-        const access = yield* AccessRepository;
-        yield* access.endSession(token);
-      }),
-    );
-  }
-  clearSessionCookie();
-});
+// The middleware keeps a page from signing out someone it doesn't show.
+export const signOut = createServerFn({ method: 'POST' })
+  .middleware([viewerMiddleware])
+  .handler(async () => {
+    const token = readSessionCookie();
+    if (token !== undefined) {
+      await serverRuntime.runPromise(
+        Effect.gen(function* () {
+          const access = yield* AccessRepository;
+          yield* access.endSession(token);
+        }),
+      );
+    }
+    clearSessionCookie();
+  });
