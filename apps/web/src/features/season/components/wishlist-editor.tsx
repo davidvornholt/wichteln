@@ -33,6 +33,7 @@ export const WishlistEditor = ({
   const [editing, setEditing] = useState<string | null>(null);
   const [striking, setStriking] = useState<string | null>(null);
   const [struckOff, setStruckOff] = useState<Wish | null>(null);
+  const [bringingBack, setBringingBack] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
 
   useEffect(() => {
@@ -51,7 +52,6 @@ export const WishlistEditor = ({
   const change = (id: string) => async (draft: WishDraft) => {
     await updateWish({ data: { id, wish: draft } });
     await router.invalidate();
-    setEditing(null);
   };
 
   const strike = async (wish: Wish) => {
@@ -73,16 +73,27 @@ export const WishlistEditor = ({
     }
   };
 
+  // The note with "Zurückholen" holds the only copy of a struck-off wish, so it
+  // stays until the wish is back. After a failure it shows again for another
+  // few seconds, and nothing else can be struck off meanwhile, which would
+  // replace it.
   const bringBack = async (wish: Wish) => {
-    setStruckOff(null);
+    setProblem(null);
+    setBringingBack(true);
     try {
       await add({
         title: wish.title,
         note: wish.note ?? '',
         url: wish.url ?? '',
       });
+      setStruckOff(null);
     } catch {
-      setProblem(`„${wish.title}“ konnte nicht zurückgeholt werden.`);
+      setStruckOff({ ...wish });
+      setProblem(
+        `„${wish.title}“ konnte nicht zurückgeholt werden. Prüfe die Internetverbindung und versuch es noch einmal.`,
+      );
+    } finally {
+      setBringingBack(false);
     }
   };
 
@@ -98,10 +109,10 @@ export const WishlistEditor = ({
           <AnimatePresence initial={false}>
             {wishes.map((wish) => (
               <WishItem
-                busy={striking !== null}
+                busy={striking !== null || bringingBack}
                 editing={editing === wish.id}
                 key={wish.id}
-                onCancel={() => setEditing(null)}
+                onClose={() => setEditing(null)}
                 onEdit={() => setEditing(wish.id)}
                 onSave={change(wish.id)}
                 onStrike={() => strike(wish)}
@@ -129,7 +140,7 @@ export const WishlistEditor = ({
           <WishForm onSave={add} />
         </div>
       </section>
-      <UndoToast onBringBack={bringBack} wish={struckOff} />
+      <UndoToast busy={bringingBack} onBringBack={bringBack} wish={struckOff} />
     </>
   );
 };

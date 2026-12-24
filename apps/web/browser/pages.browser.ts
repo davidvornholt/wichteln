@@ -12,6 +12,10 @@ const shopHost = /shop\.example\.org/u;
 const linkTooLong = /^Der Link ist zu lang/u;
 const changeScarf = /^Ändern.*Ein warmer Schal$/u;
 const strikeThickScarf = /^Streichen.*Ein dicker Schal$/u;
+const changeTeapot = /^Ändern.*Eine Teekanne$/u;
+const notBroughtBack =
+  /^„Ein dicker Schal“ konnte nicht zurückgeholt werden\./u;
+const serverCall = '**/_serverFn/**';
 const openLinkAgain =
   /öffne deinen Link dann noch einmal aus Davids Nachricht/u;
 
@@ -149,9 +153,51 @@ test('writing, changing, and striking off wishes', async ({ page }) => {
   await page.getByRole('button', { name: strikeThickScarf }).click();
   await expect(page.getByText('„Ein dicker Schal“ gestrichen.')).toBeVisible();
   expect(await scanWcag22AaViolations(page)).toEqual([]);
+  // Bringing it back can fail on the way and be tried again.
+  await page.route(serverCall, (route) =>
+    route.request().method() === 'POST'
+      ? route.abort('internetdisconnected')
+      : route.fallback(),
+  );
+  await page.getByRole('button', { name: 'Zurückholen' }).click();
+  await expect(page.getByRole('alert')).toHaveText(notBroughtBack);
+  await page.unroute(serverCall);
   await page.getByRole('button', { name: 'Zurückholen' }).click();
   await expect(
     list.getByText('Ein dicker Schal', { exact: true }),
+  ).toBeVisible();
+  await expect(page.getByRole('alert')).toBeHidden();
+  // On a slow connection, text typed while a wish is saved stays.
+  await page.route(serverCall, async (route) => {
+    if (route.request().method() === 'POST') {
+      await new Promise((resolve) => setTimeout(resolve, 700));
+    }
+    return route.fallback();
+  });
+  const title = page.getByLabel('Was wünschst du dir?');
+  await title.fill('Eine Teekanne');
+  await page.getByRole('button', { name: 'Auf den Zettel' }).click();
+  await title.fill('Ein Teesieb');
+  await expect(list.getByText('Eine Teekanne', { exact: true })).toBeVisible();
+  await expect(title).toHaveValue('Ein Teesieb');
+  // The form that changes a wish stays open with the later edit.
+  await page.getByRole('button', { name: changeTeapot }).click();
+  await editedTitle.fill('Eine große Teekanne');
+  const save = page.getByRole('button', { name: 'Speichern' });
+  const saved = page.waitForResponse(
+    (response) =>
+      response.request().method() === 'POST' &&
+      new URL(response.url()).pathname.startsWith('/_serverFn/'),
+  );
+  await save.click();
+  await editedTitle.fill('Eine gläserne Teekanne');
+  await saved;
+  await expect(save).toBeEnabled();
+  await expect(editedTitle).toHaveValue('Eine gläserne Teekanne');
+  await save.click();
+  await expect(editedTitle).toBeHidden();
+  await expect(
+    list.getByText('Eine gläserne Teekanne', { exact: true }),
   ).toBeVisible();
 });
 
