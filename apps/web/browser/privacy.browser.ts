@@ -188,7 +188,8 @@ test('a tab left open by one person never acts for whoever signed in since', asy
   page,
 }) => {
   await signIn(page, 'Mara');
-  await page.getByRole('link', { name: 'Wunschzettel' }).click();
+  // An address with a fragment, other than a personal link's, changes nothing.
+  await page.goto('/wunschzettel#neu');
   await expect(page.getByRole('heading', { name: listHeading })).toBeVisible();
   const otherTab = await context.newPage();
   await otherTab.goto(welcomePath('Ida'));

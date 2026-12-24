@@ -9,7 +9,9 @@ export const showPerson = (personId: string | null | undefined) => {
 
 // An address that still carries a personal link's secret belongs to a page
 // about to sign in, whose router may ask before the welcome page has read it.
+const signingIn = () =>
+  globalThis.location.pathname === '/willkommen' &&
+  globalThis.location.hash !== '';
+
 export const shownPerson = (): string | null | undefined =>
-  typeof globalThis.document === 'undefined' || globalThis.location.hash !== ''
-    ? undefined
-    : shown;
+  typeof globalThis.document === 'undefined' || signingIn() ? undefined : shown;
