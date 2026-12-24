@@ -225,13 +225,11 @@ test('a page of someone who is no longer signed in never shows or opens the surp
   const other = await context.newPage();
   await other.goto(welcomePath('Ingrid'));
   await expect(other.getByRole('heading', { name: 'Ingrid' })).toBeVisible();
-  // Hanno's page doesn't know yet, and opens only its own surprise.
-  const remembered = page.waitForResponse(isPost);
+  // Hanno's page doesn't know yet. The server refuses to remember his opened
+  // surprise for Ingrid, and the page loads again as Ingrid.
+  const reloaded = page.waitForEvent('load');
   await tearOpen(page);
-  await remembered;
-  await page.evaluate(() =>
-    document.dispatchEvent(new Event('visibilitychange')),
-  );
+  await reloaded;
   await expect(
     page.getByRole('dialog', { name: 'Für dich allein.' }),
   ).toBeVisible();

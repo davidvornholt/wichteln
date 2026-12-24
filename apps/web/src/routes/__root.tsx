@@ -7,10 +7,11 @@ import {
   useNavigate,
 } from '@tanstack/react-router';
 import { MotionConfig } from 'motion/react';
-import type { ReactNode } from 'react';
+import { type ReactNode, useEffect } from 'react';
 import { signOut } from '../features/access/server-fns';
 import { SurprisePresent } from '../features/surprise/components/surprise-present';
 import { checkSurprise } from '../features/surprise/server-fns';
+import { showPerson } from '../shared/auth/shown-person';
 import { getViewer } from '../shared/auth/viewer-fn';
 import { AppFrame } from '../shared/ui/app-frame';
 import { Button } from '../shared/ui/button';
@@ -34,6 +35,12 @@ const RootLayout = () => {
   const surprise = Route.useLoaderData();
   const { pathname } = useLocation();
   const navigate = useNavigate();
+  // The welcome page decides itself whom it shows, when its sign-in answers.
+  useEffect(() => {
+    if (pathname !== '/willkommen') {
+      showPerson(viewer?.id ?? null);
+    }
+  }, [viewer, pathname]);
   const page = <Outlet />;
   return (
     <MotionConfig reducedMotion="user">
