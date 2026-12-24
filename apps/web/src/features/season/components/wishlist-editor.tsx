@@ -36,15 +36,16 @@ export const WishlistEditor = ({
   const [bringingBack, setBringingBack] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
 
-  // The note waits while its wish is on the way back, and starts over after a
-  // failure.
+  // The note waits while its button can't be pressed, because a wish is being
+  // struck off or brought back, and starts over afterwards.
+  const waiting = bringingBack || striking !== null;
   useEffect(() => {
-    if (struckOff === null || bringingBack) {
+    if (struckOff === null || waiting) {
       return;
     }
     const hide = setTimeout(() => setStruckOff(null), undoMilliseconds);
     return () => clearTimeout(hide);
-  }, [struckOff, bringingBack]);
+  }, [struckOff, waiting]);
 
   const add = async (draft: WishDraft) => {
     await addWish({ data: draft });
@@ -140,11 +141,7 @@ export const WishlistEditor = ({
           <WishForm onSave={add} />
         </div>
       </section>
-      <UndoToast
-        busy={bringingBack || striking !== null}
-        onBringBack={bringBack}
-        wish={struckOff}
-      />
+      <UndoToast busy={waiting} onBringBack={bringBack} wish={struckOff} />
     </>
   );
 };
