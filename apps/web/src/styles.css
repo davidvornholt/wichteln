@@ -68,6 +68,18 @@
     text-rendering: optimizeLegibility;
   }
 
+  /* The tab bar covers the bottom of the window, so a field that gets the
+     focus, or whose caret moves while typing, scrolls into view above the bar,
+     with room for the focus outline. */
+  html:has([data-tab-bar]) {
+    scroll-padding-block-end: calc(
+      4rem +
+      1px +
+      env(safe-area-inset-bottom) +
+      1rem
+    );
+  }
+
   body {
     min-block-size: 100dvh;
   }
