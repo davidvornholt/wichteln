@@ -5,11 +5,13 @@ import type { Wish } from '../wish';
 type UndoToastProps = {
   // The wish just struck off, or nothing when there is nothing to undo.
   readonly wish: Wish | null;
+  // True while the wish is on its way back.
+  readonly busy: boolean;
   readonly onBringBack: (wish: Wish) => void;
 };
 
 // A note above the tab bar that a wish was struck off, with a way back.
-export const UndoToast = ({ wish, onBringBack }: UndoToastProps) => (
+export const UndoToast = ({ wish, busy, onBringBack }: UndoToastProps) => (
   <div
     aria-live="polite"
     className="pointer-events-none fixed inset-x-0 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-40 flex justify-center px-4"
@@ -26,7 +28,8 @@ export const UndoToast = ({ wish, onBringBack }: UndoToastProps) => (
         >
           <p className="min-w-0 truncate">„{wish.title}“ gestrichen.</p>
           <button
-            className="inline-flex h-10 shrink-0 items-center gap-1.5 px-3 font-bold text-card underline decoration-2 decoration-card/40 underline-offset-4 hover:decoration-card"
+            className="inline-flex h-10 shrink-0 items-center gap-1.5 px-3 font-bold text-card underline decoration-2 decoration-card/40 underline-offset-4 hover:decoration-card disabled:opacity-60"
+            disabled={busy}
             onClick={() => onBringBack(wish)}
             type="button"
           >
