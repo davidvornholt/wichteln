@@ -49,6 +49,14 @@ const recipients = () =>
     }),
   );
 
+const status = () =>
+  runtime.runPromise(
+    Effect.gen(function* () {
+      const admin = yield* AdminRepository;
+      return yield* admin.status;
+    }),
+  );
+
 beforeAll(async () => {
   database = await createTestDatabase();
   runtime = ManagedRuntime.make(
@@ -124,4 +132,35 @@ it('a surprise with a missing word or for nobody is refused', async () => {
   const nobody = await runAdmin(['surprise', 'release', 'Zoë'], '');
   expect(nobody.exitCode).toBe(1);
   expect(nobody.output).toContain('Für Zoë liegt keine Überraschung bereit.');
+});
+
+it('a season for an implausible year is refused, and the running one stays current', async () => {
+  const before = await status();
+  const typo = new Date().getFullYear() + 36;
+  const { output, exitCode } = await runAdmin(
+    ['season', 'open', String(typo), ...family],
+    '',
+  );
+  expect(exitCode).toBe(1);
+  expect(output).toContain(`nicht für ${typo}`);
+  expect(await status()).toEqual(before);
+});
+
+it('a command with more arguments than it takes changes nothing', async () => {
+  await runAdmin(['link', 'issue', 'Jonas'], '');
+  const before = await status();
+  const results = await Promise.all(
+    [
+      ['link', 'issue', 'Jonas', 'Zoë'],
+      ['link', 'revoke', 'Jonas', 'Zoë'],
+      ['surprise', 'withdraw', 'Mara', 'Jonas'],
+      ['status', 'Mara'],
+    ].map((args) => runAdmin(args, '')),
+  );
+  for (const { output, exitCode } of results) {
+    expect(exitCode).toBe(1);
+    expect(output).toContain('Befehle:');
+    expect(output).not.toContain('/willkommen#');
+  }
+  expect(await status()).toEqual(before);
 });
