@@ -1,5 +1,5 @@
 import { Check, Plus } from 'lucide-react';
-import { type SubmitEvent, useId, useRef, useState } from 'react';
+import { type SubmitEvent, useEffect, useId, useRef, useState } from 'react';
 import { Button } from '../../../shared/ui/button';
 import { isWebAddress } from '../../../shared/web-address';
 import type { Wish } from '../wish';
@@ -32,6 +32,19 @@ const tooLongLink =
 const failedSaving =
   'Der Wunsch ist nicht gespeichert. Prüfe die Internetverbindung und versuch es noch einmal.';
 
+// Whether the form is still on the page. A form closed while its wish was
+// saved must not close the one opened since, which may be another wish's.
+const useOpenRef = () => {
+  const openRef = useRef(true);
+  useEffect(() => {
+    openRef.current = true;
+    return () => {
+      openRef.current = false;
+    };
+  }, []);
+  return openRef;
+};
+
 // Writes a new wish or changes one. A new wish clears the form once it is on
 // the list, ready for the next one, and a changed wish closes it. On a slow
 // connection the person may go on typing while the wish is saved, so the form
@@ -49,6 +62,7 @@ export const WishForm = ({ wish, onSave, onClose }: WishFormProps) => {
   const [saving, setSaving] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const { title, note, url } = fields;
+  const openRef = useOpenRef();
 
   const showFields = (next: WishDraft) => {
     latestRef.current = next;
@@ -82,7 +96,7 @@ export const WishForm = ({ wish, onSave, onClose }: WishFormProps) => {
     setProblem(null);
     try {
       await onSave(draft);
-      if (sameFields(latestRef.current, submitted)) {
+      if (openRef.current && sameFields(latestRef.current, submitted)) {
         if (wish === undefined) {
           showFields({ title: '', note: '', url: '' });
         } else {

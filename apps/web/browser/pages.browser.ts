@@ -13,6 +13,10 @@ const linkTooLong = /^Der Link ist zu lang/u;
 const changeScarf = /^Ändern.*Ein warmer Schal$/u;
 const strikeThickScarf = /^Streichen.*Ein dicker Schal$/u;
 const changeTeapot = /^Ändern.*Eine Teekanne$/u;
+const changeGlassTeapot = /^Ändern.*Eine gläserne Teekanne$/u;
+const changeStrainer = /^Ändern.*Ein Teesieb$/u;
+const strikeStrainer = /^Streichen.*Ein Teesieb$/u;
+const strikeClayTeapot = /^Streichen.*Eine Teekanne aus Ton$/u;
 const notBroughtBack =
   /^„Ein dicker Schal“ konnte nicht zurückgeholt werden\./u;
 const serverCall = '**/_serverFn/**';
@@ -167,28 +171,42 @@ test('writing, changing, and striking off wishes', async ({ page }) => {
     list.getByText('Ein dicker Schal', { exact: true }),
   ).toBeVisible();
   await expect(page.getByRole('alert')).toBeHidden();
-  // On a slow connection, text typed while a wish is saved stays.
+});
+
+test('on a slow connection, nothing typed or struck off is lost', async ({
+  page,
+}) => {
+  await signIn(page, 'Mara');
+  await page.getByRole('link', { name: 'Wunschzettel' }).click();
+  await expect(page.getByRole('heading', { name: listHeading })).toBeVisible();
   await page.route(serverCall, async (route) => {
     if (route.request().method() === 'POST') {
       await new Promise((resolve) => setTimeout(resolve, 700));
     }
     return route.fallback();
   });
+  const list = page.getByRole('list', { name: 'Deine Wünsche 2026' });
   const title = page.getByLabel('Was wünschst du dir?');
+  const editedTitle = page.getByLabel('Wunsch', { exact: true });
+  const save = page.getByRole('button', { name: 'Speichern' });
+  const answered = () =>
+    page.waitForResponse(
+      (response) =>
+        response.request().method() === 'POST' &&
+        new URL(response.url()).pathname.startsWith('/_serverFn/'),
+    );
+  // Text typed while a new wish is saved stays in the form.
   await title.fill('Eine Teekanne');
   await page.getByRole('button', { name: 'Auf den Zettel' }).click();
   await title.fill('Ein Teesieb');
   await expect(list.getByText('Eine Teekanne', { exact: true })).toBeVisible();
   await expect(title).toHaveValue('Ein Teesieb');
-  // The form that changes a wish stays open with the later edit.
+  await page.getByRole('button', { name: 'Auf den Zettel' }).click();
+  await expect(list.getByText('Ein Teesieb', { exact: true })).toBeVisible();
+  // The form that changes a wish stays open with an edit typed while saving.
   await page.getByRole('button', { name: changeTeapot }).click();
   await editedTitle.fill('Eine große Teekanne');
-  const save = page.getByRole('button', { name: 'Speichern' });
-  const saved = page.waitForResponse(
-    (response) =>
-      response.request().method() === 'POST' &&
-      new URL(response.url()).pathname.startsWith('/_serverFn/'),
-  );
+  let saved = answered();
   await save.click();
   await editedTitle.fill('Eine gläserne Teekanne');
   await saved;
@@ -198,6 +216,29 @@ test('writing, changing, and striking off wishes', async ({ page }) => {
   await expect(editedTitle).toBeHidden();
   await expect(
     list.getByText('Eine gläserne Teekanne', { exact: true }),
+  ).toBeVisible();
+  // A save that finishes after another wish's form opened leaves that form
+  // open.
+  await page.getByRole('button', { name: changeGlassTeapot }).click();
+  await editedTitle.fill('Eine Teekanne aus Ton');
+  saved = answered();
+  await save.click();
+  await page.getByRole('button', { name: changeStrainer }).click();
+  await editedTitle.fill('Ein feines Teesieb');
+  await saved;
+  await expect(save).toBeEnabled();
+  await expect(editedTitle).toHaveValue('Ein feines Teesieb');
+  await page.getByRole('button', { name: 'Abbrechen' }).click();
+  // While another wish is being struck off, the earlier one can't come back,
+  // because the new note replaces the old one.
+  await page.getByRole('button', { name: strikeStrainer }).click();
+  await expect(page.getByText('„Ein Teesieb“ gestrichen.')).toBeVisible();
+  await page.getByRole('button', { name: strikeClayTeapot }).click();
+  await expect(
+    page.getByRole('button', { name: 'Zurückholen' }),
+  ).toBeDisabled();
+  await expect(
+    page.getByText('„Eine Teekanne aus Ton“ gestrichen.'),
   ).toBeVisible();
 });
 

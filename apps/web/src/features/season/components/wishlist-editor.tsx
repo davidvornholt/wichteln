@@ -36,13 +36,15 @@ export const WishlistEditor = ({
   const [bringingBack, setBringingBack] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
 
+  // The note waits while its wish is on the way back, and starts over after a
+  // failure.
   useEffect(() => {
-    if (struckOff === null) {
+    if (struckOff === null || bringingBack) {
       return;
     }
     const hide = setTimeout(() => setStruckOff(null), undoMilliseconds);
     return () => clearTimeout(hide);
-  }, [struckOff]);
+  }, [struckOff, bringingBack]);
 
   const add = async (draft: WishDraft) => {
     await addWish({ data: draft });
@@ -74,9 +76,8 @@ export const WishlistEditor = ({
   };
 
   // The note with "Zurückholen" holds the only copy of a struck-off wish, so it
-  // stays until the wish is back. After a failure it shows again for another
-  // few seconds, and nothing else can be struck off meanwhile, which would
-  // replace it.
+  // stays until the wish is back. While one wish is struck off or brought
+  // back, the other can't start, because a new note would replace the old one.
   const bringBack = async (wish: Wish) => {
     setProblem(null);
     setBringingBack(true);
@@ -88,7 +89,6 @@ export const WishlistEditor = ({
       });
       setStruckOff(null);
     } catch {
-      setStruckOff({ ...wish });
       setProblem(
         `„${wish.title}“ konnte nicht zurückgeholt werden. Prüfe die Internetverbindung und versuch es noch einmal.`,
       );
@@ -140,7 +140,11 @@ export const WishlistEditor = ({
           <WishForm onSave={add} />
         </div>
       </section>
-      <UndoToast busy={bringingBack} onBringBack={bringBack} wish={struckOff} />
+      <UndoToast
+        busy={bringingBack || striking !== null}
+        onBringBack={bringBack}
+        wish={struckOff}
+      />
     </>
   );
 };
