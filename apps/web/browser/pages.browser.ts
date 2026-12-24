@@ -12,6 +12,14 @@ const shopHost = /shop\.example\.org/u;
 const linkTooLong = /^Der Link ist zu lang/u;
 const changeScarf = /^Ändern.*Ein warmer Schal$/u;
 const strikeThickScarf = /^Streichen.*Ein dicker Schal$/u;
+const changeTeapot = /^Ändern.*Eine Teekanne$/u;
+const changeGlassTeapot = /^Ändern.*Eine gläserne Teekanne$/u;
+const changeStrainer = /^Ändern.*Ein Teesieb$/u;
+const strikeStrainer = /^Streichen.*Ein Teesieb$/u;
+const strikeClayTeapot = /^Streichen.*Eine Teekanne aus Ton$/u;
+const notBroughtBack =
+  /^„Ein dicker Schal“ konnte nicht zurückgeholt werden\./u;
+const serverCall = '**/_serverFn/**';
 const openLinkAgain =
   /öffne deinen Link dann noch einmal aus Davids Nachricht/u;
 
@@ -107,6 +115,29 @@ test('writing, changing, and striking off wishes', async ({ page }) => {
   await page.getByRole('link', { name: 'Wunschzettel' }).click();
   await expect(page.getByRole('heading', { name: listHeading })).toBeVisible();
   expect(await scanWcag22AaViolations(page)).toEqual([]);
+  // On a low laptop window, a field reached with Tab, and the text typed into
+  // it, scroll into view above the tab bar.
+  const viewport = page.viewportSize();
+  await page.setViewportSize({ width: 1280, height: 650 });
+  const tabBar = page.getByRole('navigation', { name: 'Bereiche' });
+  const tabToAndType = async (label: string) => {
+    await page.keyboard.press('Tab');
+    const field = page.getByLabel(label);
+    await expect(field).toBeFocused();
+    await page.keyboard.type('x');
+    const fieldBox = await field.boundingBox();
+    const barBox = await tabBar.boundingBox();
+    expect((fieldBox?.y ?? 0) + (fieldBox?.height ?? 0)).toBeLessThanOrEqual(
+      barBox?.y ?? 0,
+    );
+    await field.clear();
+  };
+  await page.getByLabel('Was wünschst du dir?').focus();
+  await tabToAndType('Details (optional)');
+  await tabToAndType('Link (optional)');
+  if (viewport !== null) {
+    await page.setViewportSize(viewport);
+  }
   await page.getByLabel('Was wünschst du dir?').fill('Ein warmer Schal');
   await page.getByLabel('Link (optional)').fill('kein Link');
   await page.getByRole('button', { name: 'Auf den Zettel' }).click();
@@ -149,9 +180,88 @@ test('writing, changing, and striking off wishes', async ({ page }) => {
   await page.getByRole('button', { name: strikeThickScarf }).click();
   await expect(page.getByText('„Ein dicker Schal“ gestrichen.')).toBeVisible();
   expect(await scanWcag22AaViolations(page)).toEqual([]);
+  // Bringing it back can fail on the way and be tried again.
+  await page.route(serverCall, (route) =>
+    route.request().method() === 'POST'
+      ? route.abort('internetdisconnected')
+      : route.fallback(),
+  );
+  await page.getByRole('button', { name: 'Zurückholen' }).click();
+  await expect(page.getByRole('alert')).toHaveText(notBroughtBack);
+  await page.unroute(serverCall);
   await page.getByRole('button', { name: 'Zurückholen' }).click();
   await expect(
     list.getByText('Ein dicker Schal', { exact: true }),
+  ).toBeVisible();
+  await expect(page.getByRole('alert')).toBeHidden();
+});
+
+test('on a slow connection, nothing typed or struck off is lost', async ({
+  page,
+}) => {
+  await signIn(page, 'Mara');
+  await page.getByRole('link', { name: 'Wunschzettel' }).click();
+  await expect(page.getByRole('heading', { name: listHeading })).toBeVisible();
+  await page.route(serverCall, async (route) => {
+    if (route.request().method() === 'POST') {
+      await new Promise((resolve) => setTimeout(resolve, 700));
+    }
+    return route.fallback();
+  });
+  const list = page.getByRole('list', { name: 'Deine Wünsche 2026' });
+  const title = page.getByLabel('Was wünschst du dir?');
+  const editedTitle = page.getByLabel('Wunsch', { exact: true });
+  const save = page.getByRole('button', { name: 'Speichern' });
+  const answered = () =>
+    page.waitForResponse(
+      (response) =>
+        response.request().method() === 'POST' &&
+        new URL(response.url()).pathname.startsWith('/_serverFn/'),
+    );
+  // Text typed while a new wish is saved stays in the form.
+  await title.fill('Eine Teekanne');
+  await page.getByRole('button', { name: 'Auf den Zettel' }).click();
+  await title.fill('Ein Teesieb');
+  await expect(list.getByText('Eine Teekanne', { exact: true })).toBeVisible();
+  await expect(title).toHaveValue('Ein Teesieb');
+  await page.getByRole('button', { name: 'Auf den Zettel' }).click();
+  await expect(list.getByText('Ein Teesieb', { exact: true })).toBeVisible();
+  // The form that changes a wish stays open with an edit typed while saving.
+  await page.getByRole('button', { name: changeTeapot }).click();
+  await editedTitle.fill('Eine große Teekanne');
+  let saved = answered();
+  await save.click();
+  await editedTitle.fill('Eine gläserne Teekanne');
+  await saved;
+  await expect(save).toBeEnabled();
+  await expect(editedTitle).toHaveValue('Eine gläserne Teekanne');
+  await save.click();
+  await expect(editedTitle).toBeHidden();
+  await expect(
+    list.getByText('Eine gläserne Teekanne', { exact: true }),
+  ).toBeVisible();
+  // A save that finishes after another wish's form opened leaves that form
+  // open.
+  await page.getByRole('button', { name: changeGlassTeapot }).click();
+  await editedTitle.fill('Eine Teekanne aus Ton');
+  saved = answered();
+  await save.click();
+  await page.getByRole('button', { name: changeStrainer }).click();
+  await editedTitle.fill('Ein feines Teesieb');
+  await saved;
+  await expect(save).toBeEnabled();
+  await expect(editedTitle).toHaveValue('Ein feines Teesieb');
+  await page.getByRole('button', { name: 'Abbrechen' }).click();
+  // While another wish is being struck off, the earlier one can't come back,
+  // because the new note replaces the old one.
+  await page.getByRole('button', { name: strikeStrainer }).click();
+  await expect(page.getByText('„Ein Teesieb“ gestrichen.')).toBeVisible();
+  await page.getByRole('button', { name: strikeClayTeapot }).click();
+  await expect(
+    page.getByRole('button', { name: 'Zurückholen' }),
+  ).toBeDisabled();
+  await expect(
+    page.getByText('„Eine Teekanne aus Ton“ gestrichen.'),
   ).toBeVisible();
 });
 

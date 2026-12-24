@@ -32,7 +32,7 @@ type WishItemProps = {
   readonly onEdit: () => void;
   readonly onStrike: () => void;
   readonly onSave: (draft: WishDraft) => Promise<void>;
-  readonly onCancel: () => void;
+  readonly onClose: () => void;
 };
 
 // One wish on the signed-in person's own list, with its actions, or the form
@@ -46,12 +46,12 @@ export const WishItem = ({
   onEdit,
   onStrike,
   onSave,
-  onCancel,
+  onClose,
 }: WishItemProps) => (
   <motion.li layout="position" {...slide}>
     {editing ? (
       <div className="border-2 border-ink bg-card p-5">
-        <WishForm onCancel={onCancel} onSave={onSave} wish={wish} />
+        <WishForm onClose={onClose} onSave={onSave} wish={wish} />
       </div>
     ) : (
       <WishTag

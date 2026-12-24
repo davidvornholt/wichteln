@@ -28,6 +28,7 @@ export const TabBar = () => {
   return (
     <nav
       aria-label="Bereiche"
+      data-tab-bar={true}
       className="fixed inset-x-0 bottom-0 z-30 border-line border-t bg-paper/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md [view-transition-name:tab-bar]"
     >
       <ul className="mx-auto grid max-w-xl grid-cols-3">

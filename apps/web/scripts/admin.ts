@@ -30,9 +30,6 @@ const usage = `Befehle:
   surprise release <Name>
   surprise withdraw <Name>`;
 
-// Wichteln started long after this year, so a smaller one is a typo.
-const earliestYear = 2000;
-
 const fail = (message: string): never => {
   process.stderr.write(`${message}\n`);
   process.exit(1);
@@ -43,7 +40,20 @@ const say = (line: string) =>
 
 const parseYear = (value: string | undefined): number => {
   const year = Number(value);
-  return Number.isInteger(year) && year > earliestYear ? year : fail(usage);
+  return Number.isInteger(year) ? year : fail(usage);
+};
+
+// The newest season is the current one, and no command removes a season, so a
+// mistyped year such as 2062 would replace the running round for good. A round
+// is opened for this Christmas or, from late in the year on, for the next one.
+const parseNewSeasonYear = (value: string | undefined): number => {
+  const year = parseYear(value);
+  const thisYear = new Date().getFullYear();
+  return year === thisYear || year === thisYear + 1
+    ? year
+    : fail(
+        `Eine Saison lässt sich nur für ${thisYear} oder ${thisYear + 1} eröffnen, nicht für ${year}.`,
+      );
 };
 
 const required = (value: string | undefined): string => value ?? fail(usage);
@@ -86,7 +96,7 @@ const statusLines = ({ people, seasons }: Status) => [
   ]),
 ];
 
-type Command = (
+type Run = (
   admin: typeof AdminRepository.Service,
   args: ReadonlyArray<string>,
 ) => Effect.Effect<
@@ -95,6 +105,19 @@ type Command = (
   SurpriseRepository
 >;
 
+// How many arguments a command takes. A command refuses any other number
+// before it changes anything, because a name typed without quotes, such as
+// `link issue Anna Lena`, would otherwise act on Anna.
+type Command = {
+  readonly arguments: { readonly least: number; readonly most: number };
+  readonly run: Run;
+};
+
+const takes = (least: number, most: number, run: Run): Command => ({
+  arguments: { least, most },
+  run,
+});
+
 const surprises = <E>(
   use: (
     repository: typeof SurpriseRepository.Service,
@@ -102,11 +125,12 @@ const surprises = <E>(
 ) => SurpriseRepository.pipe(Effect.flatMap(use));
 
 const commands: Record<string, Command> = {
-  status: (admin) =>
+  status: takes(0, 0, (admin) =>
     admin.status.pipe(
       Effect.flatMap((status) => say(statusLines(status).join('\n'))),
     ),
-  'person add': (admin, [name, paper]) => {
+  ),
+  'person add': takes(1, 2, (admin, [name, paper]) => {
     if (paper !== undefined && !isPaper(paper)) {
       return Effect.sync(() => fail(usage));
     }
@@ -117,19 +141,20 @@ const commands: Record<string, Command> = {
           say(`${name} bekommt das Papier ${chosen}.`),
         ),
       );
-  },
-  'season open': (admin, [year, ...names]) =>
+  }),
+  'season open': takes(1, Number.POSITIVE_INFINITY, (admin, [year, ...names]) =>
     admin
-      .openSeason(parseYear(year), names)
+      .openSeason(parseNewSeasonYear(year), names)
       .pipe(Effect.andThen(say(`Die Saison ${year} ist eröffnet.`))),
-  'season pairs': (admin, [year, ...extra]) => {
-    const season = extra.length > 0 ? fail(usage) : parseYear(year);
+  ),
+  'season pairs': takes(1, 1, (admin, [year]) => {
+    const season = parseYear(year);
     return readStdin.pipe(
       Effect.flatMap((text) => admin.setPairs(season, parsePairs(text))),
       Effect.andThen(say(`Die Paare für ${season} stehen.`)),
     );
-  },
-  'link issue': (admin, [name]) =>
+  }),
+  'link issue': takes(1, 1, (admin, [name]) =>
     admin
       .issueLink(required(name))
       .pipe(
@@ -137,12 +162,14 @@ const commands: Record<string, Command> = {
           say(new URL(`/willkommen#${token}`, publicOrigin()).href),
         ),
       ),
-  'link revoke': (admin, [name]) =>
+  ),
+  'link revoke': takes(1, 1, (admin, [name]) =>
     admin
       .revokeLinks(required(name))
       .pipe(Effect.andThen(say(`Die Links von ${name} gelten nicht mehr.`))),
+  ),
   // The words come on stdin for the same reason as the draw.
-  'surprise prepare': (_admin, [name]) =>
+  'surprise prepare': takes(1, 1, (_admin, [name]) =>
     readStdin.pipe(
       Effect.flatMap((text) =>
         decodeSurpriseInput(text).pipe(
@@ -158,15 +185,22 @@ const commands: Record<string, Command> = {
         ),
       ),
     ),
-  'surprise release': (_admin, [name]) =>
+  ),
+  'surprise release': takes(1, 1, (_admin, [name]) =>
     surprises((repository) => repository.release(required(name))).pipe(
       Effect.andThen(say(`${name} sieht die Überraschung jetzt.`)),
     ),
-  'surprise withdraw': (_admin, [name]) =>
+  ),
+  'surprise withdraw': takes(1, 1, (_admin, [name]) =>
     surprises((repository) => repository.withdraw(required(name))).pipe(
       Effect.andThen(say(`Die Überraschung für ${name} ist wieder verborgen.`)),
     ),
+  ),
 };
+
+const accepts = (chosen: Command, given: ReadonlyArray<string>) =>
+  given.length >= chosen.arguments.least &&
+  given.length <= chosen.arguments.most;
 
 const [group = '', action = '', ...rest] = process.argv.slice(2);
 const [command, args] =
@@ -176,8 +210,11 @@ const [command, args] =
 
 await Effect.runPromise(
   Effect.gen(function* () {
+    if (command === undefined || !accepts(command, args)) {
+      return fail(usage);
+    }
     const admin = yield* AdminRepository;
-    yield* (command ?? (() => Effect.sync(() => fail(usage))))(admin, args);
+    yield* command.run(admin, args);
   }).pipe(
     Effect.catchTag('AdminRefusal', (refusal) =>
       Effect.sync(() => fail(refusal.message)),
