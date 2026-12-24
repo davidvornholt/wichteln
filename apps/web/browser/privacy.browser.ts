@@ -212,9 +212,7 @@ test('a tab left open by one person never acts for whoever signed in since', asy
   // Going to another page loads the tab again too, so nothing the router kept
   // of Ida stays in it.
   await otherTab.goto(welcomePath('Mara'));
-  await expect(
-    otherTab.getByRole('button', { name: 'Zu deinem Geschenk' }),
-  ).toBeVisible();
+  await expect(otherTab.getByRole('heading', { name: 'Mara' })).toBeVisible();
   const loadedAgain = page.waitForEvent('load');
   await page.getByRole('link', { name: 'Wichtel', exact: true }).click();
   await loadedAgain;
@@ -224,4 +222,16 @@ test('a tab left open by one person never acts for whoever signed in since', asy
   await page.getByRole('link', { name: 'Wunschzettel' }).click();
   await expect(page.getByRole('heading', { name: listHeading })).toBeVisible();
   await expect(page.getByText('Ein Kompass')).toHaveCount(0);
+  // A welcome page left open signs in a link opened in it later, also when
+  // someone else has signed in since.
+  await page.goto(welcomePath('Mara'));
+  await expect(page.getByRole('heading', { name: 'Mara' })).toBeVisible();
+  await otherTab.goto(welcomePath('Ida'));
+  await expect(otherTab.getByRole('heading', { name: 'Ida' })).toBeVisible();
+  await page.goto(welcomePath('Maximilian'));
+  await expect(page.getByRole('heading', { name: 'Maximilian' })).toBeVisible();
+  await page.getByRole('button', { name: 'Zu deinem Geschenk' }).click();
+  await expect(
+    page.getByRole('button', { name: 'Angemeldet als Maximilian' }),
+  ).toBeVisible();
 });

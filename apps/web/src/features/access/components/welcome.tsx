@@ -43,18 +43,23 @@ const problems = {
 // once, the earlier one could answer last and sign the device in as someone
 // other than the person greeted.
 let arrival: Promise<Arrival> | undefined;
+let attempts = 0;
 const arrive = (): Promise<Arrival> => {
   const { location, history } = globalThis;
   const secret = location.hash.slice(1);
   if (secret !== '') {
+    // Until the latest sign-in has answered, this tab shows nobody, so the
+    // router's own requests meanwhile can't reload the page and lose the
+    // secret, which is about to leave the address.
+    showPerson(undefined);
+    attempts += 1;
+    const attempt = attempts;
     history.replaceState(null, '', location.pathname);
     // The previous sign-in never rejects, because it ends in its own catch.
     arrival = (arrival ?? Promise.resolve())
       .then(() => redeemInvitation({ data: { token: secret } }))
       .then((result) => {
-        // From now on this tab shows the person of this link, also when it
-        // showed someone else before.
-        if (result.kind === 'signed-in') {
+        if (result.kind === 'signed-in' && attempt === attempts) {
           showPerson(result.person.id);
         }
         return result;

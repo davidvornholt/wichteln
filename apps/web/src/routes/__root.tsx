@@ -35,8 +35,12 @@ const RootLayout = () => {
   const surprise = Route.useLoaderData();
   const { pathname } = useLocation();
   const navigate = useNavigate();
-  // Every server call from now on says that this page shows this person.
-  useEffect(() => showPerson(viewer?.id ?? null), [viewer]);
+  // The welcome page decides itself whom it shows, when its sign-in answers.
+  useEffect(() => {
+    if (pathname !== '/willkommen') {
+      showPerson(viewer?.id ?? null);
+    }
+  }, [viewer, pathname]);
   const page = <Outlet />;
   return (
     <MotionConfig reducedMotion="user">
