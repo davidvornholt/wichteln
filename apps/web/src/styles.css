@@ -120,9 +120,3 @@
     --color-accent: var(--color-pflaume);
   }
 }
-
-@layer utilities {
-  .text-balance {
-    text-wrap: balance;
-  }
-}

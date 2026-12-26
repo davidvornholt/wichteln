@@ -193,5 +193,3 @@ export const shardPolygon = (shard: Shard, mirrored = false) =>
       return `${(mirrored ? side - across : across).toFixed(2)}% ${down.toFixed(2)}%`;
     })
     .join(', ')})`;
-
-export const knotPoint = knot;

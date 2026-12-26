@@ -17,13 +17,7 @@ type WishTagProps = {
 
 const leadingWww = /^www\./u;
 
-const hostOf = (url: string) => {
-  try {
-    return new URL(url).hostname.replace(leadingWww, '');
-  } catch {
-    return url;
-  }
-};
+const hostOf = (url: string) => new URL(url).hostname.replace(leadingWww, '');
 
 // A stored link that leads nowhere a browser can open is shown as text, so it
 // never becomes a clickable action.

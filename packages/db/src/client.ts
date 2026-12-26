@@ -16,6 +16,6 @@ export const PgLive = PgClient.layerConfig({
   idleTimeout: Config.succeed('10 seconds'),
 });
 
-// For tests and the admin command, which name their database directly.
+// For tests, which name their database directly.
 export const pgLayerForUrl = (url: string) =>
   PgClient.layer({ url: Redacted.make(url), maxConnections: 2 });

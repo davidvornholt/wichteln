@@ -15,7 +15,6 @@ import {
   type Palette,
   type Particle,
   type Stage,
-  seededRandom,
   step,
 } from './burst-particles';
 import {
@@ -101,7 +100,6 @@ const useConfetti = (
     cover();
     window.addEventListener('resize', cover);
     const palette = paletteFor(paper);
-    const random = seededRandom(Date.now());
     let particles: Array<Particle> = [];
     let waiting = 2;
     let frame = 0;
@@ -128,7 +126,7 @@ const useConfetti = (
     const fire = (launches: ReadonlyArray<Parameters<typeof launch>[0]>) => {
       waiting -= 1;
       for (const settings of launches) {
-        particles.push(...launch(settings, stage, palette, random));
+        particles.push(...launch(settings, stage, palette));
       }
       if (frame === 0) {
         last = performance.now();
