@@ -42,26 +42,11 @@ type Spark = {
 
 export type Particle = Confetti | Spark;
 
-export type Random = () => number;
+const between = (low: number, high: number) =>
+  low + (high - low) * Math.random();
 
-// A small seeded generator (Park and Miller's), so a test can replay a burst
-// exactly. Its products stay below 2^53, so plain arithmetic is exact.
-const modulus = 2_147_483_647;
-const multiplier = 16_807;
-
-export const seededRandom = (seed: number): Random => {
-  let state = (Math.abs(Math.floor(seed)) % (modulus - 1)) + 1;
-  return () => {
-    state = (state * multiplier) % modulus;
-    return (state - 1) / (modulus - 1);
-  };
-};
-
-const between = (random: Random, low: number, high: number) =>
-  low + (high - low) * random();
-
-const pick = <T>(random: Random, list: ReadonlyArray<T>, fallback: T): T =>
-  list[Math.floor(random() * list.length)] ?? fallback;
+const pick = <T>(list: ReadonlyArray<T>, fallback: T): T =>
+  list[Math.floor(Math.random() * list.length)] ?? fallback;
 
 const fullTurn = Math.PI * 2;
 const quarterTurn = Math.PI / 2;
@@ -110,53 +95,45 @@ const thickestSpark = 3.2;
 const confettiFrom = (
   from: Launch,
   palette: Palette,
-  random: Random,
   scale: number,
 ): Confetti => {
-  const direction = from.aim + between(random, -from.spread, from.spread);
-  const speed =
-    between(random, slowestConfetti, fastestConfetti) * scale * from.power;
-  const width = between(random, smallestPiece, largestPiece);
-  const [front, back] = pick(random, palette.papers, ['white', 'silver']);
+  const direction = from.aim + between(-from.spread, from.spread);
+  const speed = between(slowestConfetti, fastestConfetti) * scale * from.power;
+  const width = between(smallestPiece, largestPiece);
+  const [front, back] = pick(palette.papers, ['white', 'silver']);
   return {
     kind: 'confetti',
-    x: from.x + between(random, -launchScatter, launchScatter) * scale,
-    y: from.y + between(random, -launchScatter, launchScatter) * scale,
+    x: from.x + between(-launchScatter, launchScatter) * scale,
+    y: from.y + between(-launchScatter, launchScatter) * scale,
     vx: Math.cos(direction) * speed,
     vy: Math.sin(direction) * speed,
-    angle: between(random, 0, fullTurn),
-    spin: between(random, -mostSpin, mostSpin),
-    flip: between(random, 0, fullTurn),
-    flipSpeed: between(random, slowestFlip, fastestFlip),
-    sway: between(random, -mostSway, mostSway) * scale,
+    angle: between(0, fullTurn),
+    spin: between(-mostSpin, mostSpin),
+    flip: between(0, fullTurn),
+    flipSpeed: between(slowestFlip, fastestFlip),
+    sway: between(-mostSway, mostSway) * scale,
     width,
-    height: width * between(random, pieceAspectLow, pieceAspectHigh),
+    height: width * between(pieceAspectLow, pieceAspectHigh),
     front,
     back,
     age: 0,
-    life: between(random, shortestLife, longestLife),
+    life: between(shortestLife, longestLife),
   };
 };
 
-const sparkFrom = (
-  from: Launch,
-  palette: Palette,
-  random: Random,
-  scale: number,
-): Spark => {
-  const direction = between(random, 0, fullTurn);
-  const speed =
-    between(random, slowestSpark, fastestSpark) * scale * from.power;
+const sparkFrom = (from: Launch, palette: Palette, scale: number): Spark => {
+  const direction = between(0, fullTurn);
+  const speed = between(slowestSpark, fastestSpark) * scale * from.power;
   return {
     kind: 'spark',
     x: from.x,
     y: from.y,
     vx: Math.cos(direction) * speed,
     vy: Math.sin(direction) * speed,
-    width: between(random, thinnestSpark, thickestSpark),
-    colour: pick(random, palette.light, 'white'),
+    width: between(thinnestSpark, thickestSpark),
+    colour: pick(palette.light, 'white'),
     age: 0,
-    life: between(random, shortestSpark, longestSpark),
+    life: between(shortestSpark, longestSpark),
   };
 };
 
@@ -164,15 +141,14 @@ export const launch = (
   settings: Launch,
   stage: Stage,
   palette: Palette,
-  random: Random,
 ): Array<Particle> => {
   const scale = scaleOf(stage);
   return [
     ...Array.from({ length: settings.sparks }, () =>
-      sparkFrom(settings, palette, random, scale),
+      sparkFrom(settings, palette, scale),
     ),
     ...Array.from({ length: settings.confetti }, () =>
-      confettiFrom(settings, palette, random, scale),
+      confettiFrom(settings, palette, scale),
     ),
   ];
 };

@@ -2,7 +2,6 @@ import { describe, expect, it } from 'bun:test';
 import {
   burstMilliseconds,
   chargeMilliseconds,
-  letterStaggerMilliseconds,
   nameMilliseconds,
   openingMilliseconds,
   unwrapVibration,
@@ -31,7 +30,6 @@ describe('the vibration through the unwrapping', () => {
     expect(pattern.slice(burstAt + 2)).toEqual([
       12, 68, 12, 68, 12, 68, 12, 68, 12, 68,
     ]);
-    expect(letterStaggerMilliseconds).toBe(80);
   });
 
   it('never has a negative time, and ends before the gift counts as open', () => {

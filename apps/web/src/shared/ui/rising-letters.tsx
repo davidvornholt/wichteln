@@ -22,24 +22,18 @@ type RisingLettersProps = {
   readonly text: string;
   // Seconds before the first letter rises.
   readonly delay: number;
-  // False shows the text in place, for a page that has already played it.
-  readonly animate?: boolean;
 };
 
 // Sets text letter by letter, each springing up into place after the one
 // before. Screen readers read the text as one word.
-export const RisingLetters = ({
-  text,
-  delay,
-  animate = true,
-}: RisingLettersProps) => (
+export const RisingLetters = ({ text, delay }: RisingLettersProps) => (
   <>
     <span className="sr-only">{text}</span>
     <motion.span
       animate="shown"
       aria-hidden="true"
       className="inline-flex"
-      initial={animate ? 'hidden' : false}
+      initial="hidden"
       variants={{
         shown: {
           transition: { delayChildren: delay, staggerChildren: letterStagger },
