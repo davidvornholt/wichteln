@@ -12,6 +12,7 @@ const turned = { width: 844, height: 390 };
 const betweenChecks = 10_000;
 const pastTheReveal = 11_700;
 const paperIsGone = 8000;
+const aMinute = 60_000;
 
 const words = {
   sender: 'Kemal',
@@ -165,6 +166,10 @@ test('paper that loses its graphics card late does not cover the reveal again', 
   await prepare('Paula');
   await release('Paula');
   await enter(page, 'Paula');
+  await expect(wrapped(page)).toBeVisible();
+  // The reveal takes its paper away 3.6 seconds after this moment. A slow
+  // machine needs longer than that to get here, so the clock stands still.
+  await page.clock.pauseAt(Date.now() + aMinute);
   await tearOpen(page);
   await page.clock.fastForward(paperIsGone);
   await page
