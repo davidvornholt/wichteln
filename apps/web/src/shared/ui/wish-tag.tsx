@@ -24,7 +24,7 @@ const hostOf = (url: string) => new URL(url).hostname.replace(leadingWww, '');
 const WishLink = ({ url }: { readonly url: string }) =>
   isWebAddress(url) ? (
     <a
-      className="mt-2 inline-flex min-h-6 items-center gap-1 font-bold text-ink underline decoration-2 decoration-line underline-offset-4 hover:decoration-ink"
+      className="text-ink decoration-line hover:decoration-ink mt-2 inline-flex min-h-6 items-center gap-1 font-bold underline decoration-2 underline-offset-4"
       href={url}
       referrerPolicy="no-referrer"
       rel="noopener noreferrer"
@@ -35,7 +35,7 @@ const WishLink = ({ url }: { readonly url: string }) =>
       <span className="sr-only">(öffnet in einem neuen Tab)</span>
     </a>
   ) : (
-    <p className="mt-2 text-ink-soft leading-snug [overflow-wrap:anywhere]">
+    <p className="text-ink-soft mt-2 leading-snug [overflow-wrap:anywhere]">
       {url}
     </p>
   );
@@ -51,19 +51,19 @@ export const WishTag = ({
   actions,
 }: WishTagProps) => (
   <div className="drop-shadow-[0_1px_1px_oklch(0.21_0.03_268/0.14)] filter">
-    <div className="tag-shape flex bg-card">
+    <div className="tag-shape bg-card flex">
       <Paper className="w-9 shrink-0" paper={paper} tile={0.6} />
       <div className="min-w-0 flex-1 p-4">
-        <p className="relative w-fit max-w-full font-bold text-[1.0625rem] leading-snug [overflow-wrap:anywhere]">
+        <p className="relative w-fit max-w-full text-[1.0625rem] leading-snug font-bold [overflow-wrap:anywhere]">
           {title}
           <span
             aria-hidden="true"
-            className="absolute inset-x-[-0.2em] top-[55%] h-[0.14em] origin-left bg-ink transition-transform duration-300 ease-out data-[struck=false]:scale-x-0"
+            className="bg-ink absolute inset-x-[-0.2em] top-[55%] h-[0.14em] origin-left transition-transform duration-300 ease-out data-[struck=false]:scale-x-0"
             data-struck={struck}
           />
         </p>
         {note === null ? null : (
-          <p className="mt-1 whitespace-pre-line text-ink-soft leading-snug [overflow-wrap:anywhere]">
+          <p className="text-ink-soft mt-1 leading-snug [overflow-wrap:anywhere] whitespace-pre-line">
             {note}
           </p>
         )}

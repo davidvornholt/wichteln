@@ -29,15 +29,15 @@ export const AccountMenu = ({ person, onSignOut }: AccountMenuProps) => {
         />
       </button>
       <div
-        className="fixed inset-auto top-20 right-4 m-0 w-[min(22rem,calc(100vw-2rem))] border-2 border-ink bg-paper p-5 text-ink shadow-[8px_8px_0_var(--color-ink)] [&:popover-open]:animate-[menu-in_220ms_var(--ease-settle)]"
+        className="border-ink bg-paper text-ink fixed inset-auto top-20 right-4 m-0 w-[min(22rem,calc(100vw-2rem))] border-2 p-5 shadow-[8px_8px_0_var(--color-ink)] [&:popover-open]:animate-[menu-in_220ms_var(--ease-settle)]"
         id={menuId}
         popover="auto"
       >
         <p className="text-ink-soft text-sm">Dieses Gerät ist angemeldet als</p>
-        <p className="mt-1 font-display font-extrabold text-4xl uppercase leading-none">
+        <p className="font-display mt-1 text-4xl leading-none font-extrabold uppercase">
           {person.name}
         </p>
-        <p className="mt-3 text-ink-soft text-sm leading-snug">
+        <p className="text-ink-soft mt-3 text-sm leading-snug">
           Dein Link meldet jedes Gerät an, auf dem du ihn öffnest.
         </p>
         <Button

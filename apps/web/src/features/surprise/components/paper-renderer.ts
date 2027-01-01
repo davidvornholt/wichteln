@@ -92,7 +92,6 @@ export const createPaperRenderer = (
 
   const use = (program: WebGLProgram, elapsed: number) => {
     const at = (name: string) => gl.getUniformLocation(program, name);
-    // biome-ignore lint/correctness/useHookAtTopLevel: This is a WebGL call, not a React hook.
     gl.useProgram(program);
     gl.uniform1f(at('uTime'), elapsed / perSecond);
     gl.uniform1f(at('uAspect'), canvas.width / canvas.height);
@@ -119,7 +118,7 @@ export const createPaperRenderer = (
       gl.viewport(0, 0, canvas.width, canvas.height);
     },
     draw: (elapsed) => {
-      // biome-ignore lint/suspicious/noBitwiseOperators: WebGL combines the buffers to clear in one bit mask.
+      // eslint-disable-next-line no-bitwise -- WebGL combines the buffers to clear in one bit mask.
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       if (elapsed >= paperGoneMilliseconds) {
         return;

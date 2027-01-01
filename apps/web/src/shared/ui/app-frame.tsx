@@ -25,7 +25,7 @@ export const AppFrame = ({ person, onSignOut, children }: AppFrameProps) => (
       <Paper className="h-2" paper={person.paper} tile={0.5} />
       <div className="mx-auto flex max-w-xl items-center justify-between gap-4 px-5 pt-4 pb-2">
         <Link
-          className="font-display font-extrabold text-[1.75rem] uppercase leading-none tracking-[0.02em]"
+          className="font-display text-[1.75rem] leading-none font-extrabold tracking-[0.02em] uppercase"
           to="/"
         >
           Wichteln

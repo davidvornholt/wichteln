@@ -13,7 +13,7 @@ type PageProblemProps = {
 export const PageProblem = ({ title, children, action }: PageProblemProps) => (
   <main className="mx-auto flex min-h-dvh max-w-xl flex-col justify-center px-5 py-16">
     <Paper className="h-3 w-24" paper="wrap" tile={0.6} />
-    <h1 className="mt-6 font-display font-extrabold text-[3rem] uppercase leading-[0.88]">
+    <h1 className="font-display mt-6 text-[3rem] leading-[0.88] font-extrabold uppercase">
       {title}
     </h1>
     <div className="mt-4 max-w-[36ch] text-lg leading-relaxed">{children}</div>

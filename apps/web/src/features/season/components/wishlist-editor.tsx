@@ -101,7 +101,7 @@ export const WishlistEditor = ({
   return (
     <>
       {wishes.length === 0 ? (
-        <p className="border-2 border-line border-dashed px-5 py-6 text-ink-soft leading-relaxed">
+        <p className="border-line text-ink-soft border-2 border-dashed px-5 py-6 leading-relaxed">
           Noch steht nichts auf deinem Zettel. Schreib unten deinen ersten
           Wunsch auf.
         </p>
@@ -126,13 +126,13 @@ export const WishlistEditor = ({
         </ul>
       )}
       {problem === null ? null : (
-        <p className="mt-4 font-bold text-kirsch-deep" role="alert">
+        <p className="text-kirsch-deep mt-4 font-bold" role="alert">
           {problem}
         </p>
       )}
       <section aria-labelledby={headingId} className="mt-12">
         <h2
-          className="font-display font-extrabold text-[2rem] uppercase leading-none"
+          className="font-display text-[2rem] leading-none font-extrabold uppercase"
           id={headingId}
         >
           Neuer Wunsch

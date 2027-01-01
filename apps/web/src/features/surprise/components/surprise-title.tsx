@@ -24,7 +24,6 @@ const Lines = ({ title }: { readonly title: string }) => {
   return (
     <span
       className="surprise-title-lines"
-      // biome-ignore lint/nursery/noInlineStyles: The title's length and number of lines are data, not design tokens.
       style={
         {
           '--letters': longest,
@@ -37,9 +36,8 @@ const Lines = ({ title }: { readonly title: string }) => {
           {Array.from(word).map((letter, index) => (
             <span
               className="surprise-title-letter"
-              // biome-ignore lint/suspicious/noArrayIndexKey: the letters of a title never reorder.
+              // eslint-disable-next-line react/no-array-index-key -- the letters of a title never reorder.
               key={index}
-              // biome-ignore lint/nursery/noInlineStyles: Each letter rises after the one before it.
               style={
                 {
                   '--wait': `${(before + index) * letterStagger}ms`,

@@ -130,7 +130,7 @@ export const Welcome = () => {
   if (state.kind === 'checking') {
     return (
       <main className="grid min-h-dvh place-items-center px-5">
-        <h1 className="font-display font-extrabold text-3xl text-ink-soft uppercase">
+        <h1 className="font-display text-ink-soft text-3xl font-extrabold uppercase">
           Einen Moment …
         </h1>
       </main>
@@ -142,7 +142,7 @@ export const Welcome = () => {
     return (
       <main className="mx-auto flex min-h-dvh max-w-xl flex-col justify-center px-5 py-16">
         <Paper className="h-3 w-24" paper="wrap" tile={0.6} />
-        <h1 className="mt-6 font-display font-extrabold text-[3rem] uppercase leading-[0.88]">
+        <h1 className="font-display mt-6 text-[3rem] leading-[0.88] font-extrabold uppercase">
           {problem.title}
         </h1>
         <p className="mt-4 max-w-[34ch] text-lg leading-relaxed">
@@ -169,11 +169,11 @@ export const Welcome = () => {
       <div className="relative mx-auto flex min-h-dvh max-w-xl flex-col justify-center px-5 py-12">
         <motion.div
           animate="placed"
-          className="bg-card p-7 text-ink shadow-[0_18px_40px_oklch(0.21_0.03_268/0.3)]"
+          className="bg-card text-ink p-7 shadow-[0_18px_40px_oklch(0.21_0.03_268/0.3)]"
           initial={still ? false : 'arriving'}
           variants={card}
         >
-          <p className="font-bold text-ink-soft text-sm uppercase tracking-[0.14em]">
+          <p className="text-ink-soft text-sm font-bold tracking-[0.14em] uppercase">
             Hallo
           </p>
           <h1 className="mt-2">

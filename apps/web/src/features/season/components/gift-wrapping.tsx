@@ -30,7 +30,6 @@ export const GiftSurface = () => (
           <line
             key={`${crack.from.join()}-${crack.to.join()}`}
             pathLength={1}
-            // biome-ignore lint/nursery/noInlineStyles: Each crack lights up as far from the knot as it starts, which is data.
             style={{ '--reach': crack.reach } as CSSProperties}
             x1={crack.from[0]}
             x2={crack.to[0]}
@@ -124,12 +123,7 @@ const flights = shards.map((shard) => ({
 export const GiftShards = () => (
   <div className="gift-shards">
     {flights.map(({ shard, style, print }) => (
-      <div
-        className="gift-shard"
-        key={shard.index}
-        // biome-ignore lint/nursery/noInlineStyles: Each shard's outline and flight path are geometry, not design tokens.
-        style={style}
-      >
+      <div className="gift-shard" key={shard.index} style={style}>
         <div className="gift-shard-face">
           <Print style={print} />
         </div>

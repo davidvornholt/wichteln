@@ -14,9 +14,9 @@ export const SurpriseTag = ({ name, paper, sender }: SurpriseTagProps) => (
     <div className="surprise-tag-card">
       <Paper className="h-5" paper={paper} tile={0.6} />
       <div className="px-5 pt-3 pb-4 text-center">
-        <span className="block font-bold text-ink-soft text-sm">Für</span>
+        <span className="text-ink-soft block text-sm font-bold">Für</span>
         <FitName className="mt-1" name={name} />
-        <span className="mt-3 block font-bold text-ink-soft text-sm">
+        <span className="text-ink-soft mt-3 block text-sm font-bold">
           Von {sender}
         </span>
       </div>

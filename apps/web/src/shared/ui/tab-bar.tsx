@@ -29,7 +29,7 @@ export const TabBar = () => {
     <nav
       aria-label="Bereiche"
       data-tab-bar={true}
-      className="fixed inset-x-0 bottom-0 z-30 border-line border-t bg-paper/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md [view-transition-name:tab-bar]"
+      className="border-line bg-paper/95 fixed inset-x-0 bottom-0 z-30 border-t pb-[env(safe-area-inset-bottom)] backdrop-blur-md [view-transition-name:tab-bar]"
     >
       <ul className="mx-auto grid max-w-xl grid-cols-3">
         {tabs.map((tab) => {
@@ -49,7 +49,7 @@ export const TabBar = () => {
                 {current ? (
                   <span
                     aria-hidden="true"
-                    className="absolute inset-x-5 top-0 h-1 bg-accent [view-transition-name:tab-marker]"
+                    className="bg-accent absolute inset-x-5 top-0 h-1 [view-transition-name:tab-marker]"
                   />
                 ) : null}
                 {tab.icon}

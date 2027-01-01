@@ -160,8 +160,7 @@
   .ticket {
     display: flex;
     background: var(--color-card);
-    mask:
-      radial-gradient(
+    mask: radial-gradient(
         circle 5px at 100% 8px,
         transparent 4.5px,
         oklch(0 0 0) 5px
@@ -174,17 +173,17 @@
     flex-shrink: 0;
     background:
       radial-gradient(
-        circle at 50% 50%,
-        oklch(0.92 0.12 85) 1.45rem,
-        oklch(0.8 0.17 60 / 0.7) 1.5rem,
-        transparent 3.4rem
-      )
-      0 0 / 100% 58% no-repeat,
+          circle at 50% 50%,
+          oklch(0.92 0.12 85) 1.45rem,
+          oklch(0.8 0.17 60 / 0.7) 1.5rem,
+          transparent 3.4rem
+        )
+        0 0 / 100% 58% no-repeat,
       repeating-linear-gradient(
-        transparent 0 7px,
-        oklch(0.8 0.15 60 / 0.35) 7px 9px
-      )
-      0 100% / 100% 42% no-repeat,
+          transparent 0 7px,
+          oklch(0.8 0.15 60 / 0.35) 7px 9px
+        )
+        0 100% / 100% 42% no-repeat,
       linear-gradient(
         oklch(0.24 0.08 280),
         oklch(0.45 0.15 355) 30%,

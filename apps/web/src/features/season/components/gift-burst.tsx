@@ -167,11 +167,9 @@ export const GiftBurst = ({ giftRef, paper, onDone }: GiftBurstProps) => {
   } as CSSProperties;
   return createPortal(
     <>
-      {/* biome-ignore lint/nursery/noInlineStyles: The light centres on wherever the gift is on screen, keeps the gift's timing, and takes the colour of the paper inside. */}
       <div aria-hidden="true" className="gift-room" style={room}>
         <div className="gift-room-shade" />
       </div>
-      {/* biome-ignore lint/nursery/noInlineStyles: The flash keeps the gift's timing and takes the colour of the paper inside. */}
       <div aria-hidden="true" className="gift-room-flash" style={room} />
       <canvas className="gift-confetti" ref={canvasRef} />
     </>,

@@ -5,7 +5,6 @@ import {
   index,
   integer,
   pgTable,
-  // biome-ignore lint/suspicious/noDeprecatedImports: Only the positional overload is deprecated; this file calls the object form Drizzle recommends.
   primaryKey,
   text,
   timestamp,

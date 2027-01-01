@@ -20,7 +20,7 @@ export const UndoToast = ({ wish, busy, onBringBack }: UndoToastProps) => (
       {wish === null ? null : (
         <motion.div
           animate={{ opacity: 1, y: 0 }}
-          className="pointer-events-auto flex max-w-md items-center gap-4 bg-ink py-2 pr-2 pl-4 text-card shadow-[0_12px_28px_oklch(0.21_0.03_268/0.3)]"
+          className="bg-ink text-card pointer-events-auto flex max-w-md items-center gap-4 py-2 pr-2 pl-4 shadow-[0_12px_28px_oklch(0.21_0.03_268/0.3)]"
           data-on-dark="true"
           exit={{ opacity: 0, y: 16 }}
           initial={{ opacity: 0, y: 24 }}
@@ -28,7 +28,7 @@ export const UndoToast = ({ wish, busy, onBringBack }: UndoToastProps) => (
         >
           <p className="min-w-0 truncate">„{wish.title}“ gestrichen.</p>
           <button
-            className="inline-flex h-10 shrink-0 items-center gap-1.5 px-3 font-bold text-card underline decoration-2 decoration-card/40 underline-offset-4 hover:decoration-card disabled:opacity-60"
+            className="text-card decoration-card/40 hover:decoration-card inline-flex h-10 shrink-0 items-center gap-1.5 px-3 font-bold underline decoration-2 underline-offset-4 disabled:opacity-60"
             disabled={busy}
             onClick={() => onBringBack(wish)}
             type="button"

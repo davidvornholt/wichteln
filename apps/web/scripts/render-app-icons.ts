@@ -1,7 +1,6 @@
 // Renders the PNG app icons in `public` from `public/favicon.svg`. Run it
 // after changing the favicon. The icon is wrapping paper to its edges, so
 // launchers may crop it to any shape and it serves as the maskable icon too.
-// biome-ignore lint/correctness/noUnresolvedImports: @playwright/test re-exports chromium through playwright/test, a chain Biome does not follow.
 import { chromium } from '@playwright/test';
 
 const publicDirectory = `${import.meta.dir}/../public`;

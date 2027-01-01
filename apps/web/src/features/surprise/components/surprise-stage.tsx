@@ -91,7 +91,6 @@ export const SurpriseStage = ({
       data-phase={phase}
       onClose={onClose}
       ref={dialogRef}
-      // biome-ignore lint/nursery/noInlineStyles: The moments of the reveal come from surprise-timing.ts.
       style={timingStyle}
     >
       <Sea motion={motion} />

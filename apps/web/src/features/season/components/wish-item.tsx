@@ -50,7 +50,7 @@ export const WishItem = ({
 }: WishItemProps) => (
   <motion.li layout="position" {...slide}>
     {editing ? (
-      <div className="border-2 border-ink bg-card p-5">
+      <div className="border-ink bg-card border-2 p-5">
         <WishForm onClose={onClose} onSave={onSave} wish={wish} />
       </div>
     ) : (

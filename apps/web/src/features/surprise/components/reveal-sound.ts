@@ -175,7 +175,7 @@ const start = () => {
 // Starts the sound and returns how to fade it out. A browser that has no Web
 // Audio, or fails to start it, plays the reveal without sound.
 export const playReveal = (): (() => void) => {
-  let playing: ReturnType<typeof start> | null = null;
+  let playing: ReturnType<typeof start>;
   try {
     playing = start();
   } catch {
