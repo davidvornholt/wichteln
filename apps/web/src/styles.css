@@ -1,22 +1,13 @@
-/* biome-ignore lint/nursery/useLayeredStyles: The imported stylesheet declares its own cascade layers. */
 @import "tailwindcss";
 @import "@fontsource-variable/big-shoulders-display" layer(base);
 @import "@fontsource-variable/atkinson-hyperlegible-next" layer(base);
-/* biome-ignore lint/nursery/useLayeredStyles: The imported stylesheet declares its own cascade layers. */
 @import "./styles/papers.css";
-/* biome-ignore lint/nursery/useLayeredStyles: The imported stylesheet holds only keyframes, which no layer orders. */
 @import "./styles/gift-charge.css";
-/* biome-ignore lint/nursery/useLayeredStyles: The imported stylesheet declares its own cascade layers. */
 @import "./styles/gift.css";
-/* biome-ignore lint/nursery/useLayeredStyles: The imported stylesheet declares its own cascade layers. */
 @import "./styles/gift-burst.css";
-/* biome-ignore lint/nursery/useLayeredStyles: The imported stylesheet declares its own cascade layers. */
 @import "./styles/surprise.css";
-/* biome-ignore lint/nursery/useLayeredStyles: The imported stylesheet declares its own cascade layers. */
 @import "./styles/surprise-film.css";
-/* biome-ignore lint/nursery/useLayeredStyles: The imported stylesheet holds only keyframes, which no layer orders. */
 @import "./styles/surprise-keyframes.css";
-/* biome-ignore lint/nursery/useLayeredStyles: The imported stylesheet declares its own cascade layers. */
 @import "./styles/motion.css";
 
 @theme {
@@ -73,10 +64,7 @@
      with room for the focus outline. */
   html:has([data-tab-bar]) {
     scroll-padding-block-end: calc(
-      4rem +
-      1px +
-      env(safe-area-inset-bottom) +
-      1rem
+      4rem + 1px + env(safe-area-inset-bottom) + 1rem
     );
   }
 

@@ -1,6 +1,6 @@
 // What a signed-in device must not leave behind: in a shared tab, in a cache
 // between the server and the browser, or in a cookie another site can set.
-import type * as playwright from '@playwright/test';
+import type { Page, Request } from '@playwright/test';
 import { expect } from '@playwright/test';
 import { family, welcomePath } from './family';
 import { signIn, test } from './fixtures';
@@ -14,7 +14,7 @@ const welcomeAddress = /\/willkommen$/u;
 // Which of the given texts the page's router still holds anywhere, in its
 // current matches or in the results it keeps for routes visited before.
 const textsInRouter = (
-  page: playwright.Page,
+  page: Page,
   texts: ReadonlyArray<string>,
 ): Promise<Array<string>> =>
   page.evaluate((searched) => {
@@ -122,7 +122,7 @@ test('of two links opened in one tab, the later one signs the device in', async 
   page,
 }) => {
   const maraSecret = family.find(({ name }) => name === 'Mara')?.secret ?? '';
-  const isMaras = (request: playwright.Request) =>
+  const isMaras = (request: Request) =>
     request.postData()?.includes(maraSecret) === true;
   const held = Promise.withResolvers<void>();
   const released = Promise.withResolvers<void>();

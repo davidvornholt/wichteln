@@ -1,6 +1,6 @@
 // The unwrapping on a phone: what it does to the page around the gift, and
 // how it ends when something gets in its way.
-import type * as playwright from '@playwright/test';
+import type { Page } from '@playwright/test';
 import { expect } from '@playwright/test';
 import { signIn, test } from './fixtures';
 
@@ -17,7 +17,7 @@ type Recording = typeof globalThis & {
 
 test.use({ viewport: phone });
 
-const recordVibrations = async (page: playwright.Page) => {
+const recordVibrations = async (page: Page) => {
   await page.addInitScript(() => {
     const recording: Recording = globalThis;
     recording.vibrations = [];
@@ -33,10 +33,10 @@ const recordVibrations = async (page: playwright.Page) => {
   });
 };
 
-const vibrationsIn = (page: playwright.Page) =>
+const vibrationsIn = (page: Page) =>
   page.evaluate(() => (globalThis as Recording).vibrations ?? []);
 
-const watchTheSheen = async (page: playwright.Page) => {
+const watchTheSheen = async (page: Page) => {
   await page.addInitScript(() => {
     const recording: Recording = globalThis;
     document.addEventListener('animationend', (event) => {
@@ -47,10 +47,10 @@ const watchTheSheen = async (page: playwright.Page) => {
   });
 };
 
-const sheenEnded = (page: playwright.Page) =>
+const sheenEnded = (page: Page) =>
   page.evaluate(() => (globalThis as Recording).sheenEnded === true);
 
-const unwrap = (page: playwright.Page) =>
+const unwrap = (page: Page) =>
   page.getByRole('button', { name: 'Auspacken' }).click();
 
 test('the burst never makes the page wider than the phone', async ({

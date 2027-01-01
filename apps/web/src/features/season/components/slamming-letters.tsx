@@ -67,7 +67,7 @@ export const SlammingLetters = ({
         <motion.span
           className="inline-block origin-bottom"
           custom={index}
-          // biome-ignore lint/suspicious/noArrayIndexKey: the letters of a name never reorder.
+          // eslint-disable-next-line react/no-array-index-key -- the letters of a name never reorder.
           key={index}
           variants={letter}
         >

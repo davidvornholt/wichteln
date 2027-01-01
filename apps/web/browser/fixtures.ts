@@ -1,8 +1,8 @@
 // The suite's `test`. Every test fails on an uncaught error in any of its
 // pages, because a server-only module in the browser bundle can leave every
 // page unresponsive while each check still passes.
-import type * as playwright from '@playwright/test';
-import { test as base, expect } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import { expect, test as base } from '@playwright/test';
 import { type FamilyName, welcomePath } from './family';
 
 const skippedAnimation = 'Transition was skipped';
@@ -33,7 +33,7 @@ export const test = base.extend<{ failOnPageError: undefined }>({
 
 const giftHeading = /^Dein Wichtel/u;
 
-export const signIn = async (page: playwright.Page, name: FamilyName) => {
+export const signIn = async (page: Page, name: FamilyName) => {
   await page.goto(welcomePath(name));
   await page.getByRole('button', { name: 'Zu deinem Geschenk' }).click();
   await expect(page.getByRole('heading', { name: giftHeading })).toBeVisible();

@@ -12,11 +12,7 @@ type FitNameProps = {
 // A name set as large as the width of its box allows.
 export const FitName = ({ name, className, children }: FitNameProps) => (
   <span className={classNames('fit-name block', className)}>
-    <span
-      className={fitNameTextClass}
-      // biome-ignore lint/nursery/noInlineStyles: The letter count is data, not a design token.
-      style={fitNameStyle(name)}
-    >
+    <span className={fitNameTextClass} style={fitNameStyle(name)}>
       {children ?? name}
     </span>
   </span>

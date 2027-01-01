@@ -1,7 +1,7 @@
 // A surprise on a phone: hidden until it is released, there as soon as it is,
 // and a cinema ticket once it is unwrapped.
 import { scanWcag22AaViolations } from '@davidvornholt/browser-testing/axe';
-import type * as playwright from '@playwright/test';
+import type { Page, Response } from '@playwright/test';
 import { expect } from '@playwright/test';
 import { runAdmin } from './admin-command';
 import { type FamilyName, welcomePath } from './family';
@@ -32,26 +32,24 @@ const prepare = (name: FamilyName, changes: Partial<typeof words> = {}) =>
 
 const release = (name: FamilyName) => runAdmin(['surprise', 'release', name]);
 
-const enter = async (page: playwright.Page, name: FamilyName) => {
+const enter = async (page: Page, name: FamilyName) => {
   await page.goto(welcomePath(name));
   await page.getByRole('button', { name: 'Zu deinem Geschenk' }).click();
 };
 
-const home = (page: playwright.Page) =>
+const home = (page: Page) =>
   page.getByRole('heading', { name: '2026 ohne dich' });
-const wrapped = (page: playwright.Page) =>
+const wrapped = (page: Page) =>
   page.getByRole('dialog', { name: words.greeting });
-const unwrapped = (page: playwright.Page) =>
+const unwrapped = (page: Page) =>
   page.getByRole('dialog', { name: words.title });
-const archive = (page: playwright.Page) =>
-  page.getByRole('tab', { name: '2025' });
-const isPost = (response: playwright.Response) =>
-  response.request().method() === 'POST';
-const ticket = (page: playwright.Page) =>
+const archive = (page: Page) => page.getByRole('tab', { name: '2025' });
+const isPost = (response: Response) => response.request().method() === 'POST';
+const ticket = (page: Page) =>
   page.getByRole('region', { name: 'Deine Kinokarte' });
-const tearOpen = (page: playwright.Page) =>
+const tearOpen = (page: Page) =>
   page.getByRole('button', { name: 'Aufreißen' }).click();
-const takeTicket = (page: playwright.Page) =>
+const takeTicket = (page: Page) =>
   page.getByRole('button', { name: 'Kinokarte mitnehmen' });
 
 test('a surprise stays hidden until its release, then covers the open page and leaves a ticket', async ({
@@ -137,6 +135,7 @@ test('without a canvas or sound the surprise still opens', async ({ page }) => {
   await page.clock.install();
   await page.addInitScript(() => {
     HTMLCanvasElement.prototype.getContext = () => null;
+    // eslint-disable-next-line @typescript-eslint/no-extraneous-class -- It stands in for the browser’s class.
     globalThis.AudioContext = class {
       constructor() {
         throw new Error('No audio device.');

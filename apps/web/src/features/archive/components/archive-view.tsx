@@ -11,7 +11,7 @@ const SeasonLists = ({ season }: { readonly season: ArchivedSeason }) => {
   const headingBaseId = useId();
   if (season.lists.length === 0) {
     return (
-      <p className="max-w-[36ch] text-ink-soft leading-relaxed">
+      <p className="text-ink-soft max-w-[36ch] leading-relaxed">
         Die Wunschzettel von {season.year} sind nicht erhalten geblieben.
       </p>
     );
@@ -33,7 +33,7 @@ const SeasonLists = ({ season }: { readonly season: ArchivedSeason }) => {
           <div className="flex items-center gap-3">
             <Paper className="size-9 shrink-0" paper={list.paper} tile={0.5} />
             <h2
-              className="font-display font-extrabold text-[2rem] uppercase leading-none"
+              className="font-display text-[2rem] leading-none font-extrabold uppercase"
               id={`${headingBaseId}-${index}`}
             >
               {list.name}
@@ -102,22 +102,22 @@ export const ArchiveView = ({ seasons }: ArchiveViewProps) => {
 
   return (
     <>
-      <h1 className="font-display font-extrabold text-[2.75rem] uppercase leading-[0.88]">
+      <h1 className="font-display text-[2.75rem] leading-[0.88] font-extrabold uppercase">
         Früher
       </h1>
       {season === undefined ? (
-        <p className="mt-3 max-w-[36ch] text-ink-soft leading-relaxed">
+        <p className="text-ink-soft mt-3 max-w-[36ch] leading-relaxed">
           Wenn eine Wichtelrunde vorbei ist, findest du ihre Wunschzettel hier.
         </p>
       ) : (
         <>
-          <p className="mt-3 max-w-[38ch] text-ink-soft leading-relaxed">
+          <p className="text-ink-soft mt-3 max-w-[38ch] leading-relaxed">
             Was sich alle in den letzten Jahren gewünscht haben. Wer wen
             beschenkt hat, bleibt geheim.
           </p>
           <div
             aria-label="Jahr"
-            className="-mx-5 mt-8 flex overflow-x-auto border-line border-b px-5 [scrollbar-width:none]"
+            className="border-line -mx-5 mt-8 flex [scrollbar-width:none] overflow-x-auto border-b px-5"
             onKeyDown={moveWithKeys}
             role="tablist"
           >

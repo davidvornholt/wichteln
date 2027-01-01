@@ -20,10 +20,10 @@ const privateHost =
 
 const rootDatabaseUrl = async () => {
   const rootUrl = await Effect.runPromise(Config.String('DATABASE_URL')).catch(
-    (cause: unknown) => {
+    (error: unknown) => {
       throw new Error(
         'DATABASE_URL is not set. Run the tests with `bun --env-file=.env.local test`, after `just dev-env-generate` and `just dev-db-start`.',
-        { cause },
+        { cause: error },
       );
     },
   );

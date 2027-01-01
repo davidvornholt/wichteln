@@ -122,7 +122,7 @@ export const WishForm = ({ wish, onSave, onClose }: WishFormProps) => {
         </label>
         <input
           autoComplete="off"
-          className={`${fieldClass} h-13 font-bold text-lg`}
+          className={`${fieldClass} h-13 text-lg font-bold`}
           id={`${id}-title`}
           maxLength={wishLimits.title}
           onChange={edit('title')}
@@ -133,7 +133,7 @@ export const WishForm = ({ wish, onSave, onClose }: WishFormProps) => {
       </div>
       <div>
         <label className={labelClass} htmlFor={`${id}-note`}>
-          Details <span className="font-normal text-ink-soft">(optional)</span>
+          Details <span className="text-ink-soft font-normal">(optional)</span>
         </label>
         <textarea
           className={`${fieldClass} min-h-24 resize-y py-2.5 leading-snug`}
@@ -146,7 +146,7 @@ export const WishForm = ({ wish, onSave, onClose }: WishFormProps) => {
       </div>
       <div>
         <label className={labelClass} htmlFor={`${id}-url`}>
-          Link <span className="font-normal text-ink-soft">(optional)</span>
+          Link <span className="text-ink-soft font-normal">(optional)</span>
         </label>
         <input
           aria-describedby={problem === null ? undefined : `${id}-problem`}
@@ -162,7 +162,7 @@ export const WishForm = ({ wish, onSave, onClose }: WishFormProps) => {
       </div>
       {problem === null ? null : (
         <p
-          className="font-bold text-kirsch-deep"
+          className="text-kirsch-deep font-bold"
           id={`${id}-problem`}
           role="alert"
         >

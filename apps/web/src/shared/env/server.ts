@@ -1,5 +1,5 @@
 // The server's environment boundary: the only application file allowed to
-// read process.env (scoped override in the root biome.jsonc). Values are
+// read process.env (scoped override in the root bunfig.toml). Values are
 // read when asked for, so importing this module never fails.
 import process from 'node:process';
 

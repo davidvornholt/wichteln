@@ -35,11 +35,11 @@ const introFor = (paired: boolean, state: GiftState) => {
 };
 
 const EmptyOwnList = () => (
-  <aside className="mt-12 border-2 border-ink border-dashed p-5">
-    <p className="font-bold text-lg leading-snug">
+  <aside className="border-ink mt-12 border-2 border-dashed p-5">
+    <p className="text-lg leading-snug font-bold">
       Dein Wunschzettel ist noch leer.
     </p>
-    <p className="mt-1 text-ink-soft leading-relaxed">
+    <p className="text-ink-soft mt-1 leading-relaxed">
       Wer dich beschenkt, freut sich über ein paar Ideen.
     </p>
     <Link className={buttonClass('secondary', 'mt-4')} to="/wunschzettel">

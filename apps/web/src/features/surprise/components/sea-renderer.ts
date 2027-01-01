@@ -47,7 +47,6 @@ export const createSeaRenderer = (
   const position = gl.getAttribLocation(program, 'position');
   gl.enableVertexAttribArray(position);
   gl.vertexAttribPointer(position, valuesPerCorner, gl.FLOAT, false, 0, 0);
-  // biome-ignore lint/correctness/useHookAtTopLevel: This is a WebGL call, not a React hook.
   gl.useProgram(program);
   const size = gl.getUniformLocation(program, 'uSize');
   const time = gl.getUniformLocation(program, 'uTime');

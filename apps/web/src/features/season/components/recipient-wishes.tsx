@@ -15,13 +15,13 @@ export const RecipientWishes = ({
   return (
     <section aria-labelledby={headingId} className="mt-14">
       <h2
-        className="font-display font-extrabold text-[2.25rem] uppercase leading-[0.9]"
+        className="font-display text-[2.25rem] leading-[0.9] font-extrabold uppercase"
         id={headingId}
       >
         Wunschzettel von {recipient.name}
       </h2>
       {recipient.wishes.length === 0 ? (
-        <p className="mt-4 max-w-[34ch] text-ink-soft leading-relaxed">
+        <p className="text-ink-soft mt-4 max-w-[34ch] leading-relaxed">
           {recipient.name} hat noch nichts aufgeschrieben. Schau in ein paar
           Tagen wieder rein.
         </p>

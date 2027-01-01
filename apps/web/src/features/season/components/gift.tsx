@@ -58,14 +58,14 @@ const RevealedName = ({ recipient, animate }: RevealedNameProps) => {
     >
       <motion.div
         animate={{ scale: 1, opacity: 1, rotate: 0 }}
-        className="absolute inset-[9%] flex flex-col justify-center bg-card px-[7%] text-ink shadow-[0_10px_30px_oklch(0.21_0.03_268/0.25)]"
+        className="bg-card text-ink absolute inset-[9%] flex flex-col justify-center px-[7%] shadow-[0_10px_30px_oklch(0.21_0.03_268/0.25)]"
         initial={animate ? cardStart : false}
         transition={{
           ...cardSpring,
           delay: inSeconds(burstMilliseconds + cardAfterBurst),
         }}
       >
-        <p className="font-bold text-[4cqi] text-ink-soft uppercase tracking-[0.14em]">
+        <p className="text-ink-soft text-[4cqi] font-bold tracking-[0.14em] uppercase">
           Du beschenkst
         </p>
         <FitName className="mt-[2cqi]" name={recipient.name}>
@@ -112,7 +112,6 @@ export const Gift = ({
       className="gift relative mx-auto w-full max-w-[clamp(16rem,calc(100svh_-_25rem),24rem)] md:max-w-[clamp(16rem,calc(100svh_-_25rem),28rem)]"
       data-state={state}
       ref={giftRef}
-      // biome-ignore lint/nursery/noInlineStyles: The timing comes from gift-timing.ts, and the light takes the colour of the paper inside.
       style={giftStyle(recipient)}
     >
       <div
@@ -120,11 +119,9 @@ export const Gift = ({
         className="gift-shadow absolute inset-x-[6%] -bottom-[5%] h-[9%] bg-[radial-gradient(closest-side,oklch(0.21_0.03_268/0.28),transparent)]"
       />
       {opening ? <GiftLightBehind /> : null}
-      {/* biome-ignore lint/a11y/noStaticElementInteractions: Tapping the gift is a pointer shortcut for the Auspacken button below it, which keyboards and screen readers use. */}
-      {/* biome-ignore lint/a11y/noNoninteractiveElementInteractions: The gift is a picture, and the Auspacken button below it is the control. */}
-      {/* biome-ignore lint/a11y/useKeyWithClickEvents: The Auspacken button below the gift is the keyboard's way to open it. */}
+      {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- The Auspacken button below the gift is the keyboard's way to open it. */}
       <div
-        className="gift-body relative aspect-square w-full [container-type:inline-size] data-[can-open=true]:cursor-pointer"
+        className="gift-body [container-type:inline-size] relative aspect-square w-full data-[can-open=true]:cursor-pointer"
         data-can-open={canOpen}
         onClick={canOpen ? onOpen : undefined}
       >

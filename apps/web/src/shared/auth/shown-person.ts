@@ -14,4 +14,4 @@ const signingIn = () =>
   globalThis.location.hash !== '';
 
 export const shownPerson = (): string | null | undefined =>
-  typeof globalThis.document === 'undefined' || signingIn() ? undefined : shown;
+  globalThis.document === undefined || signingIn() ? undefined : shown;

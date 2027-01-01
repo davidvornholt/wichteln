@@ -28,7 +28,7 @@ export const Landing = () => (
           Öffne den persönlichen Link, den David dir geschickt hat. Er meldet
           dieses Gerät an, und du siehst, wen du dieses Jahr beschenkst.
         </p>
-        <p className="mt-4 max-w-[38ch] text-ink-soft leading-relaxed">
+        <p className="text-ink-soft mt-4 max-w-[38ch] leading-relaxed">
           Auf dem Handy und auf dem Tablet funktioniert derselbe Link.
         </p>
       </motion.div>

@@ -44,7 +44,7 @@ export const RisingLetters = ({ text, delay }: RisingLettersProps) => (
         <motion.span
           className="inline-block"
           custom={index}
-          // biome-ignore lint/suspicious/noArrayIndexKey: the letters of a text never reorder.
+          // eslint-disable-next-line react/no-array-index-key -- the letters of a text never reorder.
           key={index}
           variants={letter}
         >

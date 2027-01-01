@@ -11,17 +11,17 @@ export const Countdown = () => {
   const countdown = christmasEveCountdown(new Date());
   if (countdown.kind !== 'days') {
     return (
-      <p className="max-w-[9rem] text-right font-bold font-display text-xl uppercase leading-none">
+      <p className="font-display max-w-[9rem] text-right text-xl leading-none font-bold uppercase">
         {sentences[countdown.kind]}
       </p>
     );
   }
   return (
     <p className="flex items-center gap-2">
-      <span className="font-display font-extrabold text-[2.75rem] tabular-nums leading-[0.8]">
+      <span className="font-display text-[2.75rem] leading-[0.8] font-extrabold tabular-nums">
         {countdown.days}
       </span>
-      <span className="font-bold text-[0.8125rem] text-ink-soft uppercase leading-[1.05] tracking-[0.06em]">
+      <span className="text-ink-soft text-[0.8125rem] leading-[1.05] font-bold tracking-[0.06em] uppercase">
         Tage bis
         <br />
         Heiligabend

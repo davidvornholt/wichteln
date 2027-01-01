@@ -100,7 +100,6 @@ export const SurprisePaper = ({ tearing }: { readonly tearing: boolean }) => {
     <div
       aria-hidden="true"
       className="surprise-plain"
-      // biome-ignore lint/nursery/noInlineStyles: The sheet joins the reveal at the moment the canvas failed.
       style={{ '--elapsed': `${plainFrom}ms` } as CSSProperties}
     >
       <Paper className="surprise-sheet" paper="wrap" tile={1.7} />
