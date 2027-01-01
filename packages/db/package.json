@@ -18,10 +18,10 @@
     "db:migrate:production": "bun src/migrate-cli.ts"
   },
   "dependencies": {
-    "@effect/sql-pg": "^4.2.1",
+    "@effect/sql-pg": "^4.2.2",
     "drizzle-orm": "^0.45.4",
     "effect": "^4.2.2",
-    "postgres": "^4.3.0"
+    "postgres": "^4.4.0"
   },
   "devDependencies": {
     "@davidvornholt/typescript-config": "workspace:*",
